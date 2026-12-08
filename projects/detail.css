@@ -1,0 +1,93 @@
+/* ============ 项目详情页 ============ */
+.detail-wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 120px 24px 100px;
+}
+@media (min-width: 768px) {
+  .detail-wrap { padding: 150px 32px 120px; }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-muted);
+  font-size: 14px;
+  margin-bottom: 36px;
+}
+.back-link:hover { color: var(--fg); }
+
+.detail-header { margin-bottom: 32px; }
+.detail-title {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+  line-height: 1.15;
+}
+.detail-date { color: var(--fg-muted); font-size: 14px; margin: 0 0 16px; }
+.detail-lead { font-size: 1.15rem; color: var(--fg-muted); margin: 0; }
+
+.detail-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 36px;
+  color: var(--fg-muted);
+  font-size: 18px;
+}
+.detail-cover img, .detail-cover video { width: 100%; height: 100%; object-fit: cover; }
+
+.detail-body { color: var(--fg-muted); font-size: 1.02rem; }
+.detail-body h2 { color: var(--fg); font-size: 1.4rem; margin: 36px 0 14px; }
+.detail-body h3 { color: var(--fg); font-size: 1.1rem; margin: 24px 0 10px; }
+.detail-body p { margin: 0 0 16px; }
+.detail-body ul, .detail-body ol { margin: 0 0 16px; padding-left: 22px; }
+.detail-body li { margin-bottom: 8px; }
+.detail-body strong { color: var(--fg); }
+.detail-body code {
+  font-family: var(--mono, monospace);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: .9em;
+}
+.detail-body .tags { margin: 0 0 24px; }
+
+.detail-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.detail-footer {
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+/* ============ 演示视频 ============ */
+.demo-video {
+  margin: 0 auto 28px;
+  max-width: 560px;      /* 视频显示宽度上限，按需调整 */
+  text-align: center;
+}
+.demo-video video {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #000;
+  display: block;
+  margin: 0 auto;
+}
+.demo-caption {
+  text-align: center;
+  color: var(--fg-muted);
+  font-size: 14px;
+  margin: 10px 0 0;
+}

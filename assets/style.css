@@ -215,64 +215,137 @@ section { margin-bottom: 76px; scroll-margin-top: 90px; }
 .news-date { color: var(--fg); font-weight: 600; white-space: nowrap; min-width: 74px; }
 
 /* ============ 项目卡片 ============ */
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 22px;
-}
+/* 竖向项目列表：左边图片，右边简介，整卡可点 */
+.project-list { display: flex; flex-direction: column; gap: 18px; }
 .project-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 0;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: var(--shadow);
-  transition: transform .2s, box-shadow .2s;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  color: inherit;
 }
-.project-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.1); }
-.project-media {
+.project-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.1); border-color: var(--fg-muted); }
+/* 铺满整卡的跳转链接，内部真实链接用 z-index 盖过它 */
+.project-card-link { position: absolute; inset: 0; z-index: 1; }
+.project-repo-links, .project-repo-links a { position: relative; z-index: 2; }
+.project-thumb {
   position: relative;
-  aspect-ratio: 16 / 9;
+  min-height: 180px;
   background: var(--bg-soft);
   display: grid; place-items: center;
   overflow: hidden;
 }
-.project-media img, .project-media video { width: 100%; height: 100%; object-fit: cover; }
-.media-placeholder { color: var(--fg-muted); font-size: 15px; }
+.project-thumb img, .project-thumb video { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.thumb-placeholder { font-size: 48px; color: var(--fg-muted); opacity: .55; }
 .project-badge {
   position: absolute; top: 10px; left: 10px;
   background: var(--pill-bg); color: var(--pill-fg);
   font-size: 12px; padding: 3px 9px; border-radius: 999px;
+  z-index: 1;
 }
-.project-body { padding: 18px 18px 20px; }
-.project-title { font-size: 1.1rem; margin: 0 0 4px; }
+.project-info { padding: 20px 22px; }
+.project-title { font-size: 1.2rem; margin: 0 0 4px; }
 .project-date { color: var(--fg-muted); font-size: 13px; margin: 0 0 10px; }
 .project-desc { color: var(--fg-muted); font-size: 14px; margin: 0 0 14px; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.tags span, .skill-tags span {
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tags span {
   font-size: 12px;
   padding: 3px 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--fg-muted);
 }
-.project-links a { font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--fg); padding-bottom: 2px; }
-.project-links a:hover { opacity: .65; }
+.project-more { font-size: 14px; font-weight: 600; color: var(--fg); display: inline-block; }
+.project-card:hover .project-more { text-decoration: underline; }
+.project-repo-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 14px; }
+.project-repo-links a { font-size: 13px; color: var(--fg-muted); border-bottom: 1px solid var(--border); padding-bottom: 2px; transition: color .15s, border-color .15s; }
+.project-repo-links a:hover { color: var(--fg); border-color: var(--fg); }
 
-/* ============ 技能 ============ */
-.skill-tags { display: flex; flex-wrap: wrap; gap: 9px; }
-.skill-tags span { font-size: 13px; padding: 5px 13px; color: var(--fg); }
-
-/* ============ 时间线（教育/经历） ============ */
-.timeline { display: flex; flex-direction: column; gap: 16px; }
-.timeline-item { display: flex; gap: 16px; align-items: flex-start; }
-.timeline-logo {
-  width: 48px; height: 48px; flex-shrink: 0;
-  border: 1px solid var(--border); border-radius: 10px;
-  display: grid; place-items: center; font-size: 22px;
+@media (max-width: 640px) {
+  .project-card { grid-template-columns: 1fr; }
+  .project-thumb { min-height: 160px; }
+}
+/* ============ 技术栈 ============ */
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.stack-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  background: var(--bg);
+  transition: transform .15s, border-color .15s;
+}
+.stack-card:hover { transform: translateY(-3px); border-color: var(--fg-muted); }
+.stack-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.stack-card-head h3 { font-size: 1rem; margin: 0; }
+.stack-icon { font-size: 20px; }
+.stack-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.stack-tags span {
+  font-size: 13px;
+  padding: 4px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-muted);
   background: var(--bg-soft);
 }
-.timeline-body h3 { font-size: 1rem; margin: 0 0 2px; }
-.timeline-meta { color: var(--fg-muted); font-size: 14px; margin: 0; }
+
+/* ============ 时间轴（大事件） ============ */
+.timeline { position: relative; display: flex; flex-direction: column; }
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 84px; top: 6px; bottom: 6px;
+  width: 2px;
+  background: var(--border);
+}
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px 40px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding-bottom: 30px;
+}
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-date {
+  text-align: right;
+  color: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding-top: 10px;
+  white-space: nowrap;
+}
+.timeline-node {
+  position: relative;
+  z-index: 1;
+  width: 40px; height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 18px;
+  background: var(--bg);
+}
+.timeline-body { padding-top: 2px; }
+.timeline-body h3 { font-size: 1.05rem; margin: 0 0 2px; }
+.timeline-meta { color: var(--fg-muted); font-size: 14px; margin: 0 0 4px; }
+.timeline-desc { color: var(--fg-muted); font-size: 14px; margin: 0; }
+
+@media (max-width: 640px) {
+  .timeline::before { left: 19px; }
+  .timeline-item { grid-template-columns: 40px 1fr; gap: 12px; }
+  .timeline-date { grid-column: 2; text-align: left; padding-top: 0; }
+  .timeline-node { grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; }
+  .timeline-body { grid-column: 2; }
+}
 
 /* ============ 联系 ============ */
 .contact-box { text-align: center; padding: 48px 20px; }

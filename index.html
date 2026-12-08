@@ -41,7 +41,6 @@
         <div class="hero-text">
           <h1 class="hero-name">uwvwko</h1>
           <p class="hero-subtitle">四足机器人 · 强化学习 · 仿真</p>
-          <p class="hero-headline">从仿真到现实，让四足机器人学会奔跑。</p>
         </div>
         <div class="avatar-wrap">
           <div class="avatar" role="img" aria-label="头像">
@@ -57,10 +56,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
             GitHub
           </a>
-          <a class="social-chip" href="./notes/" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zm2 5h9v2H7zm0 4h9v2H7zm0 4h6v2H7z"/></svg>
-            笔记站
-          </a>
+          <a class="social-chip" href="https://space.bilibili.com/3546873319131594?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 8.1 20 6.3a1 1 0 0 0-1.4-1.4l-1.9 1.9H7.3L5.4 4.9A1 1 0 0 0 4 6.3l1.8 1.8A4 4 0 0 0 4 11v6a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-6a4 4 0 0 0-1.8-2.9zM8 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm8 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+            B站
+          </a>       
           <a class="social-chip" href="mailto:2478920603@qq.com">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
             邮箱
@@ -72,108 +71,144 @@
       <section id="about" class="reveal">
         <h2 class="section-title">关于我</h2>
         <div class="prose">
-          <p>你好，我是 uwvwko 👋，专注于<strong>四足机器人强化学习</strong>、<strong>仿真环境搭建</strong>与 <strong>sim-to-real 迁移</strong>。</p>
-          <p>我关注如何把深度强化学习真正落地到四足机器人上：从 MDP / POMDP 的形式化，到课程学习、域随机化、师生蒸馏，再到真机部署中的观测噪声与延迟处理。</p>
-          <p>🔬 <strong>研究方向：</strong>四足运动控制、视觉-语言-动作模型、世界模型、模仿学习。</p>
+          <p>你好，我是 uwvwko ，大三在校，专注于<strong>机器人强化学习</strong><strong>及开发。</p>
+          <p>热衷于钻研机器人技术，作为学校机器人战队的视觉组组长，负责机器人的视觉识别，雷达导航和强化运控。</p>
         </div>
       </section>
 
-      <!-- 最新动态 -->
-      <section id="news" class="reveal">
-        <h2 class="section-title">最新动态</h2>
-        <ul class="news-list">
-          <li><span class="news-date">2026.12</span><span>整理完成《仿真基础入门》笔记，并上线静态笔记站。</span></li>
-          <li><span class="news-date">2026.12</span><span>调研 sim-to-real 与四足 RL 前沿项目，持续完善个人知识体系。</span></li>
-        </ul>
-      </section>
-
+    
       <!-- 精选项目 -->
       <section id="projects" class="reveal">
         <div class="section-head-center">
-          <span class="pill">精选项目</span>
-          <h2 class="section-big">查看我的最新作品</h2>
+          <h2 class="section-big">个人项目</h2>
         </div>
 
-        <div class="project-grid">
-          <!-- 项目卡片 1 -->
+        <div class="project-list">
+          <!-- 项目卡片 1：整张卡片可点进详情页，内部链接单独可点 -->
           <article class="project-card">
-            <div class="project-media">
-              <!-- 放图片：<img src="./assets/proj1.jpg" alt="项目截图"> -->
-              <!-- 放视频：把下面注释打开，或将视频放到 assets/proj1.mp4 -->
-              <!-- <video src="./assets/proj1.mp4" controls poster="./assets/proj1.jpg"></video> -->
-              <div class="media-placeholder">📹 项目图片 / 视频</div>
-              <span class="project-badge">进行中</span>
+            <a class="project-card-link" href="./projects/quadruped-rl.html" aria-label="查看详情：25届ROBOCON四足机器人"></a>
+            <div class="project-thumb">
+              <!-- 换成真实图片：<img src="./assets/proj1.jpg" alt="四足机器人强化学习"> -->
+              <div class="thumb-placeholder">🤖</div>
             </div>
-            <div class="project-body">
-              <h3 class="project-title">四足机器人强化学习</h3>
-              <p class="project-date">2026 — 至今</p>
-              <p class="project-desc">基于 Isaac / MuJoCo 的四足运动控制，研究课程学习与域随机化下的 sim-to-real 迁移。</p>
-              <div class="tags"><span>Python</span><span>PyTorch</span><span>RL</span><span>MuJoCo</span></div>
-              <div class="project-links">
-                <a href="https://github.com/uwvwko-zzz" target="_blank" rel="noopener">GitHub →</a>
+            <div class="project-info">
+              <h3 class="project-title">25届ROBOCON全国大学生机器人大赛-四足机器人</h3>
+              <p class="project-date">2025.12-2026.6</p>
+              <p class="project-desc">基于 Isaac Gym 仿真环境，迁移 HIMLoco 到自研机器狗：纯本体感知（46维单帧观测x6历史），实现 0.25cm ~ 0.35cm 的高度变换以及 20cm 的越障功能。isaacgym 训练 -> mujoco sim2sim 验证 -> 自研 sim2real 部署框架全流程可复现。</p>
+              <div class="project-repo-links">
+                <a href="https://github.com/uwvwko-zzz/uw-himloco" target="_blank" rel="noopener">训练框架：uw-himloco ↗</a>
+                <a href="https://github.com/uwvwko-zzz/himdog" target="_blank" rel="noopener">部署框架：himdog ↗</a>
               </div>
+              <span class="project-more">查看详情 →</span>
             </div>
           </article>
 
           <!-- 项目卡片 2 -->
           <article class="project-card">
-            <div class="project-media">
-              <div class="media-placeholder">📘 笔记站</div>
+            <a class="project-card-link" href="./projects/notes-site.html" aria-label="查看详情：仿真基础入门笔记"></a>
+            <div class="project-thumb">
+              <div class="thumb-placeholder">📘</div>
             </div>
-            <div class="project-body">
+            <div class="project-info">
               <h3 class="project-title">仿真基础入门笔记</h3>
               <p class="project-date">2026</p>
               <p class="project-desc">从马尔可夫决策过程到世界模型与 VLA，一份自成体系、带手算例子的四足 RL 理论笔记。</p>
               <div class="tags"><span>Markdown</span><span>LaTeX</span><span>静态站</span></div>
-              <div class="project-links">
-                <a href="./notes/" target="_blank" rel="noopener">访问笔记 →</a>
-              </div>
+              <span class="project-more">查看详情 →</span>
             </div>
           </article>
 
-          <!-- 项目卡片 3（占位，等你填） -->
+          <!-- 项目卡片 3：复制这一段即可新增项目 -->
           <article class="project-card">
-            <div class="project-media">
-              <div class="media-placeholder">🛠️ 新的项目</div>
+            <a class="project-card-link" href="./projects/new-project.html" aria-label="查看详情：更多项目"></a>
+            <div class="project-thumb">
+              <div class="thumb-placeholder">🛠️</div>
             </div>
-            <div class="project-body">
+            <div class="project-info">
               <h3 class="project-title">更多项目</h3>
               <p class="project-date">即将更新</p>
               <p class="project-desc">后续会把更多四足机器人、仿真与深度学习的实践项目放这里。</p>
               <div class="tags"><span>持续更新</span></div>
+              <span class="project-more">查看详情 →</span>
             </div>
           </article>
         </div>
       </section>
 
-      <!-- 技能 -->
-      <section id="skills" class="reveal">
-        <h2 class="section-title">技能</h2>
-        <div class="skill-tags">
-          <span>Python</span><span>PyTorch</span><span>NumPy</span><span>OpenCV</span>
-          <span>ROS</span><span>Gym / Gymnasium</span><span>MuJoCo</span><span>Isaac Gym</span>
-          <span>强化学习</span><span>模仿学习</span><span>Sim2Real</span><span>Linux</span>
-          <span>Git</span><span>Markdown / LaTeX</span>
+      <!-- 时间轴 / 大事件 -->
+      <section id="timeline" class="reveal">
+        <h2 class="section-title">时间轴</h2>
+        <div class="timeline">
+          <!-- 事件 1：示例——加入实验室 -->
+          <div class="timeline-item">
+            <div class="timeline-date">2024.11</div>
+            <div class="timeline-node">🧪</div>
+            <div class="timeline-body">
+              <h3>加入网络安全实验室</h3>
+              <p class="timeline-desc">学习基本基础，并成为下一任实验室负责人。</p>
+            </div>
+          </div>
+
+          <!-- 事件 2：示例——比赛 -->
+          <div class="timeline-item">
+            <div class="timeline-date">2025.7</div>
+            <div class="timeline-node">🏆</div>
+            <div class="timeline-body">
+              <h3>加入南华大学衡山Π机器人战队</h3>
+              <p class="timeline-desc">从视觉组开始学习，视觉感知，雷达定位，强化运控</p>
+            </div>
+          </div>
+
+          <!-- 事件 3：示例——实习 -->
+          <div class="timeline-item">
+            <div class="timeline-date">2025.8-2026.7</div>
+            <div class="timeline-node">💼</div>
+            <div class="timeline-body">
+              <h3>第二十五届 ROBOCON</h3>
+              <p class="timeline-desc">初期作为主赛算法负责人，后带领团队从0开辟强化学习12自由度串联狗，负责rl训练，sim2real部署，视觉识别及全自动</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">2026.8-2026.11</div>
+            <div class="timeline-node">💼</div>
+            <div class="timeline-body">
+              <h3>四川省一千帧人工智能有限公司实习</h3>
+              <p class="timeline-desc">负责公司机器人的rl训练与部署，独立交付3个机器人项目。</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">2026.11-至今</div>
+            <div class="timeline-node">💼</div>
+            <div class="timeline-body">
+              <h3>第二十六届 ROBOCON</h3>
+              <p class="timeline-desc">完成16自由度轮狗的全地形通过，包括高墙沟壑梅花桩等复杂地形。</p>
+            </div>
+          </div>
+
+
+
+          <!-- 复制上面任意一个 .timeline-item 即可新增事件 -->
         </div>
       </section>
 
-      <!-- 教育背景 -->
-      <section id="education" class="reveal">
-        <h2 class="section-title">教育背景</h2>
-        <div class="timeline">
-          <div class="timeline-item">
-            <div class="timeline-logo">🎓</div>
-            <div class="timeline-body">
-              <h3>在这里填写你的学校</h3>
-              <p class="timeline-meta">专业 · 学位 | 20xx — 20xx</p>
-            </div>
+      <!-- 技术栈 -->
+      <section id="stack" class="reveal">
+        <h2 class="section-title">技术栈</h2>
+        <div class="stack-grid">
+          <!-- 复制下面任意一个 .stack-card 即可新增分类 -->
+          <div class="stack-card">
+            <div class="stack-card-head"><span class="stack-icon">🧠</span><h3>机器人运控</h3></div>
+            <div class="stack-tags"><span>mjlab</span><span>isaacgym</span><span>isaaclab</span><span>sim2real</span><span>supermimic</span></div>
           </div>
-          <div class="timeline-item">
-            <div class="timeline-logo">📚</div>
-            <div class="timeline-body">
-              <h3>（可选）上一段教育经历</h3>
-              <p class="timeline-meta">专业 · 学位 | 20xx — 20xx</p>
-            </div>
+          <div class="stack-card">
+            <div class="stack-card-head"><span class="stack-icon">🦾</span><h3>机器人系统与感知</h3></div>
+            <div class="stack-tags"><span>ROS / ROS2</span><span>视觉识别</span><span>雷达slam</span><span>imu</span></div>
+          </div>
+          <div class="stack-card">
+            <div class="stack-card-head"><span class="stack-icon">🛠️</span><h3>软件与工具</h3></div>
+            <div class="stack-tags"><span>Linux</span><span>Git</span><span>Docker</span><span>Markdown / LaTeX</span><span>python</span><span>c / c++</span></div>
           </div>
         </div>
       </section>
@@ -186,14 +221,14 @@
           <div class="contact-buttons">
             <a class="btn btn-primary" href="mailto:2478920603@qq.com">通过邮件</a>
             <a class="btn" href="https://github.com/uwvwko-zzz" target="_blank" rel="noopener">GitHub</a>
-            <a class="btn" href="./notes/" target="_blank" rel="noopener">笔记站</a>
+            <a class="btn" href="https://space.bilibili.com/3546873319131594?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">B站</a>
+           
           </div>
         </div>
       </section>
 
       <footer class="footer">
         <span>© 2026 uwvwko</span>
-        <span>用纯 HTML / CSS / JS 构建 · 静态部署</span>
       </footer>
     </main>
   </div>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四足机器人强化学习 · uwvwko</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <link rel="stylesheet" href="./detail.css" />
+</head>
+<body>
+  <div id="progress"></div>
+  <main class="detail-wrap">
+    <a href="../index.html#projects" class="back-link">← 返回项目列表</a>
+
+    <header class="detail-header">
+      <h1 class="detail-title">25届ROBOCON全国大学生机器人大赛-四足机器人</h1>
+      <p class="detail-date">2025.12-2026.6</p>
+      <p class="detail-lead">基于 Isaac Gym 仿真环境，迁移 HIMLoco 到自研机器狗：纯本体感知（46维单帧观测x6历史），实现 0.25cm ~ 0.35cm 的高度变换以及 20cm 的越障功能。isaacgym 训练 -> mujoco sim2sim 验证 -> 自研 sim2real 部署框架全流程可复现。</p>
+    </header>
+
+    <article class="detail-body">
+      <h2>演示视频</h2>
+      <div class="demo-video">
+        <video src="../assets/stairs.mp4" controls preload="metadata" playsinline></video>
+        <p class="demo-caption">上楼梯</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/low-posture.mp4" controls preload="metadata" playsinline></video>
+        <p class="demo-caption">低趴</p>
+      </div>
+
+      <h2>项目背景</h2>
+      <p>针对 ROBOCON 四足赛道障碍赛中多种障碍（楼梯、斜坡）的通过需求，主导自制四足机器人的强化学习模型训练和 sim2real 框架编写，并完成 Orange Pi 5 Plus 边缘端部署。针对任务赛中全自动要求，完成多模态视觉数据的实时采集、目标检测算法的端侧边缘部署以及导航的具体流程实现。 </p>
+
+      <h2>方法</h2>
+      <ul>
+        <li>强化学习模型训练：迁移 HIMLoco 框架，添加高度感知维度实现可控制蹲起，使用非对称 actor-critic 设计提高模型质量，设计包含地形高度图、关节对称性及静止稳定性的复合奖励函数；加大域随机化增强模型鲁棒性，并通过 sim2sim 在 mujoco 中进行验证，实现模型对于复杂地形的良好通过率和自身稳态。</li>
+        <li>sim2real部署：自研 Sim2Real 部署，在 Orange Pi 5 Plus 边缘端实现 ONNX 模型推理；根据改进框架的观测维度构造，同步 IMU 姿态数据与电机编码器反馈，解决传感器噪声干扰问题；实现 “200Hz状态采集 - 50Hz策略推理 - 200Hz电机控制” 的实时闭环控制，配有倾倒保护等安全措施，并向上提供控制接口。</li>
+        <li>视觉系统集成：选型并调试 Intel RealSense D435/D455 深度相机，通过手眼标定实现 RGB-D 数据对齐；训练轻量化 YOLOv12 模型并进行 INT8 量化，在边缘端实现 目标检测，辅助上层导航决策，有效解决复杂光照下的目标丢失问题。</li>
+        <li>全自动逻辑：基于 Mid360 激光雷达 与 Super_LIO 算法构建局部地图，设计状态机管理机器人的蹲起、吸取物块等行为，结合视觉系统实现全流程无人工干预自主运行。</li>
+      </ul>
+
+
+
+    
+
+
+      <h2>结果</h2>
+      <p>该四足机器人经过实际测试，可实现稳定通过各种复杂地形，包括楼梯、斜坡和沟壑等，具有良好的适应性和鲁棒性，且实现全自动导航功能。</p>
+
+      <h2>参考资料</h2>
+      <ul>
+      </ul>
+    </article>
+
+    <div class="detail-links">
+      <a class="btn btn-primary" href="https://github.com/uwvwko-zzz/uw-himloco" target="_blank" rel="noopener">训练框架 · uw-himloco</a>
+      <a class="btn" href="https://github.com/uwvwko-zzz/himdog" target="_blank" rel="noopener">部署框架 · himdog</a>
+    </div>
+
+    <footer class="detail-footer">© 2026 uwvwko · 返回 <a href="../index.html">首页</a></footer>
+  </main>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

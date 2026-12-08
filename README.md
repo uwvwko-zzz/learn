@@ -2,6 +2,12 @@
 
 一个纯静态的笔记阅读站点，基于 GitHub Pages 部署，无需构建步骤。
 
+## 🔗 在线访问
+
+**网站地址：<https://uwvwko-zzz.github.io/learn/>**
+
+仓库地址：<https://github.com/uwvwko-zzz/learn>
+
 ## 本地预览
 
 不能直接双击 `index.html`（浏览器会拦截 `fetch` 本地文件）。需要起一个本地服务器：

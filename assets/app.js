@@ -169,27 +169,84 @@ function renderMarkdown(md) {
   }
 }
 
-// ---------- 构建目录 ----------
+// ---------- 目录展开 / 折叠 ----------
+function expandParent(parentRow) {
+  if (!parentRow) return;
+  parentRow.classList.add("expanded");
+  parentRow.querySelector(".toc-arrow")?.classList.add("open");
+  el.toc.querySelectorAll(`.toc-child[data-parent="${parentRow.dataset.anchor}"]`)
+    .forEach((c) => c.classList.remove("collapsed"));
+}
+function toggleParent(parentRow) {
+  const expanded = parentRow.classList.toggle("expanded");
+  parentRow.querySelector(".toc-arrow")?.classList.toggle("open", expanded);
+  el.toc.querySelectorAll(`.toc-child[data-parent="${parentRow.dataset.anchor}"]`)
+    .forEach((c) => c.classList.toggle("collapsed", !expanded));
+}
+
+// ---------- 构建目录（可折叠） ----------
 function buildToc() {
   const headings = [...el.body.querySelectorAll("h2, h3, h4")];
   tocItems = headings;
-  el.toc.innerHTML = headings.map((h) => {
+
+  let currentParent = null;
+  const rows = headings.map((h) => {
     const level = h.tagName.toLowerCase();
     const id = h.id || headingId(h.textContent, level[1]);
     h.id = id;
-    return `<a href="${makeHash(currentDoc, id)}" class="lvl-${level[1]}" data-anchor="${id}">${h.textContent}</a>`;
+    if (level === "h2") {
+      currentParent = id;
+      return { id, level: 2, text: h.textContent, parent: null };
+    }
+    return { id, level: Number(level[1]), text: h.textContent, parent: currentParent };
+  });
+
+  const hasChildren = new Set(rows.filter((r) => r.parent).map((r) => r.parent));
+
+  el.toc.innerHTML = rows.map((r) => {
+    if (r.level === 2) {
+      const arrow = hasChildren.has(r.id)
+        ? `<span class="toc-arrow" title="展开/折叠子标题">▸</span>`
+        : `<span class="toc-arrow placeholder"></span>`;
+      return `<div class="toc-row toc-parent" data-anchor="${r.id}">
+        <a href="${makeHash(currentDoc, r.id)}" class="lvl-2" data-anchor="${r.id}">${r.text}</a>
+        ${arrow}
+      </div>`;
+    }
+    return `<div class="toc-row toc-child collapsed" data-parent="${r.parent}">
+      <a href="${makeHash(currentDoc, r.id)}" class="lvl-${r.level}" data-anchor="${r.id}">${r.text}</a>
+    </div>`;
   }).join("");
 
-  el.toc.querySelectorAll("a").forEach((a) => {
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      const id = a.dataset.anchor;
-      history.replaceState(null, "", makeHash(currentDoc, id));
-      const target = document.getElementById(id);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      closeSidebar();
+  // 箭头：展开/折叠
+  el.toc.querySelectorAll(".toc-parent .toc-arrow:not(.placeholder)").forEach((arrow) => {
+    arrow.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleParent(arrow.closest(".toc-parent"));
     });
   });
+  // 父标题文字：跳转 + 顺带展开
+  el.toc.querySelectorAll(".toc-parent a").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      expandParent(a.closest(".toc-parent"));
+      goToAnchor(a.dataset.anchor);
+    });
+  });
+  // 子标题：跳转
+  el.toc.querySelectorAll(".toc-child a").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      goToAnchor(a.dataset.anchor);
+    });
+  });
+}
+
+function goToAnchor(id) {
+  history.replaceState(null, "", makeHash(currentDoc, id));
+  const target = document.getElementById(id);
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  closeSidebar();
 }
 
 // ---------- 目录滚动高亮 ----------
@@ -202,14 +259,29 @@ function highlightToc() {
   el.toc.querySelectorAll("a").forEach((a) => {
     a.classList.toggle("active", a.dataset.anchor === activeId);
   });
+  // 激活子标题时，自动展开其父节点
+  if (activeId) {
+    const activeLink = el.toc.querySelector(`a[data-anchor="${activeId}"]`);
+    const row = activeLink?.closest(".toc-row");
+    if (row?.classList.contains("toc-child")) {
+      expandParent(el.toc.querySelector(`.toc-parent[data-anchor="${row.dataset.parent}"]`));
+    }
+  }
 }
 
 // ---------- 搜索 ----------
 el.search?.addEventListener("input", () => {
   const q = el.search.value.trim().toLowerCase();
-  el.toc.querySelectorAll("a").forEach((a) => {
-    a.classList.toggle("hidden", q !== "" && !a.textContent.toLowerCase().includes(q));
+  el.toc.querySelectorAll(".toc-row").forEach((row) => {
+    const link = row.querySelector("a");
+    row.classList.toggle("hidden", q !== "" && !link.textContent.toLowerCase().includes(q));
   });
+  // 搜索命中子项时自动展开其父节点
+  if (q) {
+    el.toc.querySelectorAll(".toc-child:not(.hidden)").forEach((row) => {
+      expandParent(el.toc.querySelector(`.toc-parent[data-anchor="${row.dataset.parent}"]`));
+    });
+  }
 });
 window.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {

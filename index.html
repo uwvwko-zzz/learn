@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学习笔记 · Learn</title>
+  <meta name="description" content="四足机器人强化学习与仿真的结构化学习笔记" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <!-- marked: Markdown 渲染；DOMPurify: 净化 HTML -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="window.__katexReady=true"></script>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <!-- 顶部进度条 -->
+  <div id="progress-bar"></div>
+
+  <!-- 移动端顶栏 -->
+  <header class="mobile-bar">
+    <button id="menu-toggle" aria-label="打开目录">☰</button>
+    <span class="mobile-title">学习笔记</span>
+    <button id="theme-toggle-mobile" aria-label="切换主题">◐</button>
+  </header>
+
+  <div class="layout">
+    <!-- 左侧栏：文档列表 + 章节目录 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="brand">
+          <span class="brand-mark">L</span>
+          <div>
+            <div class="brand-title">学习笔记</div>
+            <div class="brand-sub">Learn · Notes</div>
+          </div>
+        </div>
+        <button id="theme-toggle" class="icon-btn" title="切换深浅色主题">◐</button>
+      </div>
+
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="搜索章节 / 标题…" autocomplete="off" />
+        <span class="search-hint">⌘K</span>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">文档</div>
+        <div id="doc-list" class="doc-list"></div>
+      </div>
+
+      <div class="sidebar-section toc-section">
+        <div class="section-label">本页目录</div>
+        <nav id="toc" class="toc"></nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <a href="https://github.com/uwvwko-zzz/learn" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      </div>
+    </aside>
+
+    <!-- 遮罩（移动端） -->
+    <div id="overlay" class="overlay"></div>
+
+    <!-- 主内容区 -->
+    <main class="content" id="content">
+      <div class="content-inner">
+        <div id="loading" class="loading">正在加载笔记…</div>
+        <article id="markdown-body" class="markdown-body"></article>
+        <footer class="page-foot">
+          <span>用 ♥ 与 Markdown 写成 · 托管于 GitHub Pages</span>
+        </footer>
+      </div>
+    </main>
+
+    <!-- 右侧：返回顶部 -->
+    <button id="back-to-top" class="back-to-top" title="返回顶部">↑</button>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

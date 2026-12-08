@@ -169,77 +169,105 @@ function renderMarkdown(md) {
   }
 }
 
-// ---------- 目录展开 / 折叠 ----------
-function expandParent(parentRow) {
-  if (!parentRow) return;
-  parentRow.classList.add("expanded");
-  parentRow.querySelector(".toc-arrow")?.classList.add("open");
-  el.toc.querySelectorAll(`.toc-child[data-parent="${parentRow.dataset.anchor}"]`)
-    .forEach((c) => c.classList.remove("collapsed"));
-}
-function toggleParent(parentRow) {
-  const expanded = parentRow.classList.toggle("expanded");
-  parentRow.querySelector(".toc-arrow")?.classList.toggle("open", expanded);
-  el.toc.querySelectorAll(`.toc-child[data-parent="${parentRow.dataset.anchor}"]`)
-    .forEach((c) => c.classList.toggle("collapsed", !expanded));
+// ---------- 目录树状态 ----------
+let tocRows = [];        // [{id, level, text, parent, el}]
+let rowById = {};
+let expanded = new Set(); // 已展开的节点 id
+
+// 根据标题编号推断层级："1."→1, "1.1"→2, "1.1.1"→3；无编号按标签兜底
+function inferLevel(text, tagLevel) {
+  // 匹配行首 "1. " / "1.1 " / "1.1.1 " 形式（编号后可带一个点，再跟空格）
+  const m = text.match(/^(\d+(?:\.\d+)*)\.?\s/);
+  if (m) return Math.min(m[1].split(".").length, 4);
+  return tagLevel; // 🧮 小例子、目录 等无编号标题
 }
 
-// ---------- 构建目录（可折叠） ----------
+function ancestorsOf(id) {
+  const chain = [];
+  let p = rowById[id]?.parent;
+  while (p) { chain.push(p); p = rowById[p]?.parent; }
+  return chain;
+}
+
+function refreshToc() {
+  tocRows.forEach((r) => {
+    // 可见 = 所有祖先都已展开（顶层默认可见）
+    let visible = !r.parent || ancestorsOf(r.id).every((a) => expanded.has(a));
+    r.el.classList.toggle("hidden", !visible);
+    const arrow = r.el.querySelector(".toc-arrow");
+    if (arrow && !arrow.classList.contains("placeholder")) {
+      arrow.classList.toggle("open", expanded.has(r.id));
+    }
+  });
+}
+
+function toggleNode(id) {
+  expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+  refreshToc();
+}
+function expandNode(id) {
+  ancestorsOf(id).forEach((a) => expanded.add(a));
+  refreshToc();
+}
+
+// ---------- 构建目录（三级可折叠树） ----------
 function buildToc() {
   const headings = [...el.body.querySelectorAll("h2, h3, h4")];
   tocItems = headings;
+  expanded = new Set();
 
-  let currentParent = null;
-  const rows = headings.map((h) => {
-    const level = h.tagName.toLowerCase();
-    const id = h.id || headingId(h.textContent, level[1]);
+  // 1) 推断层级
+  tocRows = headings.map((h) => {
+    const tagLevel = Number(h.tagName[1]);
+    const level = inferLevel(h.textContent, tagLevel);
+    const id = h.id || headingId(h.textContent, level);
     h.id = id;
-    if (level === "h2") {
-      currentParent = id;
-      return { id, level: 2, text: h.textContent, parent: null };
-    }
-    return { id, level: Number(level[1]), text: h.textContent, parent: currentParent };
+    return { id, level, text: h.textContent, parent: null, el: null };
   });
 
-  const hasChildren = new Set(rows.filter((r) => r.parent).map((r) => r.parent));
-
-  el.toc.innerHTML = rows.map((r) => {
-    if (r.level === 2) {
-      const arrow = hasChildren.has(r.id)
-        ? `<span class="toc-arrow" title="展开/折叠子标题">▸</span>`
-        : `<span class="toc-arrow placeholder"></span>`;
-      return `<div class="toc-row toc-parent" data-anchor="${r.id}">
-        <a href="${makeHash(currentDoc, r.id)}" class="lvl-2" data-anchor="${r.id}">${r.text}</a>
-        ${arrow}
-      </div>`;
+  // 2) 用栈建立父子链：parent = 最近的更浅层级
+  const stack = {};
+  tocRows.forEach((r) => {
+    for (let l = r.level - 1; l >= 1; l--) {
+      if (stack[l]) { r.parent = stack[l]; break; }
     }
-    return `<div class="toc-row toc-child collapsed" data-parent="${r.parent}">
-      <a href="${makeHash(currentDoc, r.id)}" class="lvl-${r.level}" data-anchor="${r.id}">${r.text}</a>
+    stack[r.level] = r.id;
+    for (let l = r.level + 1; l <= 4; l++) delete stack[l];
+  });
+  rowById = Object.fromEntries(tocRows.map((r) => [r.id, r]));
+
+  // 3) 有子节点的集合
+  const hasChildren = new Set(tocRows.filter((r) => r.parent).map((r) => r.parent));
+
+  // 4) 渲染
+  el.toc.innerHTML = tocRows.map((r) => {
+    const arrow = hasChildren.has(r.id)
+      ? `<span class="toc-arrow" title="展开/折叠">▸</span>`
+      : `<span class="toc-arrow placeholder"></span>`;
+    return `<div class="toc-row lvl-${r.level}" data-anchor="${r.id}" data-parent="${r.parent || ""}">
+      <a href="${makeHash(currentDoc, r.id)}" class="toc-link" data-anchor="${r.id}">${r.text}</a>
+      ${arrow}
     </div>`;
   }).join("");
 
-  // 箭头：展开/折叠
-  el.toc.querySelectorAll(".toc-parent .toc-arrow:not(.placeholder)").forEach((arrow) => {
-    arrow.addEventListener("click", (e) => {
+  // 5) 绑定 el 与事件
+  el.toc.querySelectorAll(".toc-row").forEach((row) => {
+    const r = rowById[row.dataset.anchor];
+    if (r) r.el = row;
+    const arrow = row.querySelector(".toc-arrow:not(.placeholder)");
+    arrow?.addEventListener("click", (e) => {
       e.stopPropagation();
-      toggleParent(arrow.closest(".toc-parent"));
+      toggleNode(row.dataset.anchor);
     });
-  });
-  // 父标题文字：跳转 + 顺带展开
-  el.toc.querySelectorAll(".toc-parent a").forEach((a) => {
-    a.addEventListener("click", (e) => {
+    row.querySelector("a").addEventListener("click", (e) => {
       e.preventDefault();
-      expandParent(a.closest(".toc-parent"));
-      goToAnchor(a.dataset.anchor);
+      expandNode(row.dataset.anchor); // 展开自身祖先链
+      toggleNode(row.dataset.anchor);  // 若自身有子，也展开
+      goToAnchor(row.dataset.anchor);
     });
   });
-  // 子标题：跳转
-  el.toc.querySelectorAll(".toc-child a").forEach((a) => {
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      goToAnchor(a.dataset.anchor);
-    });
-  });
+
+  refreshToc();
 }
 
 function goToAnchor(id) {
@@ -259,29 +287,20 @@ function highlightToc() {
   el.toc.querySelectorAll("a").forEach((a) => {
     a.classList.toggle("active", a.dataset.anchor === activeId);
   });
-  // 激活子标题时，自动展开其父节点
-  if (activeId) {
-    const activeLink = el.toc.querySelector(`a[data-anchor="${activeId}"]`);
-    const row = activeLink?.closest(".toc-row");
-    if (row?.classList.contains("toc-child")) {
-      expandParent(el.toc.querySelector(`.toc-parent[data-anchor="${row.dataset.parent}"]`));
-    }
-  }
+  if (activeId) expandNode(activeId); // 跟随当前位置自动展开祖先链
 }
 
 // ---------- 搜索 ----------
 el.search?.addEventListener("input", () => {
   const q = el.search.value.trim().toLowerCase();
-  el.toc.querySelectorAll(".toc-row").forEach((row) => {
-    const link = row.querySelector("a");
-    row.classList.toggle("hidden", q !== "" && !link.textContent.toLowerCase().includes(q));
-  });
-  // 搜索命中子项时自动展开其父节点
+  expanded.clear();
   if (q) {
-    el.toc.querySelectorAll(".toc-child:not(.hidden)").forEach((row) => {
-      expandParent(el.toc.querySelector(`.toc-parent[data-anchor="${row.dataset.parent}"]`));
+    // 命中节点：展开其整条祖先链，使匹配项可见
+    tocRows.forEach((r) => {
+      if (r.text.toLowerCase().includes(q)) ancestorsOf(r.id).forEach((a) => expanded.add(a));
     });
   }
+  refreshToc();
 });
 window.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {

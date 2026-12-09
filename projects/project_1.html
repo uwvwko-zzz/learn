@@ -10,34 +10,37 @@
 <body>
   <div id="progress"></div>
   <main class="detail-wrap">
-    <a href="../index.html#projects" class="back-link">← 返回项目列表</a>
+    <div class="detail-topbar">
+      <a href="../index.html#projects" class="back-link" data-zh="← 返回项目列表" data-en="← Back to Projects">← 返回项目列表</a>
+      <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch language" title="中 / EN"><span data-lang-label>EN</span></button>
+    </div>
 
     <header class="detail-header">
-      <h1 class="detail-title">25届ROBOCON全国大学生机器人大赛-四足机器人</h1>
+      <h1 class="detail-title" data-zh="25届ROBOCON全国大学生机器人大赛-四足机器人" data-en="25th ROBOCON — Quadruped Robot">25届ROBOCON全国大学生机器人大赛-四足机器人</h1>
       <p class="detail-date">2025.12-2026.6</p>
-      <p class="detail-lead">基于 Isaac Gym 仿真环境，迁移 HIMLoco 到自研机器狗：纯本体感知（46维单帧观测x6历史），实现 0.25cm ~ 0.35cm 的高度变换以及 20cm 的越障功能。isaacgym 训练 -> mujoco sim2sim 验证 -> 自研 sim2real 部署框架全流程可复现。</p>
+      <p class="detail-lead" data-zh="基于 Isaac Gym 仿真环境，迁移 HIMLoco 到自研机器狗：纯本体感知（46维单帧观测x6历史），实现 0.25cm ~ 0.35cm 的高度变换以及 20cm 的越障功能。isaacgym 训练 -> mujoco sim2sim 验证 -> 自研 sim2real 部署框架全流程可复现。" data-en="Migrated HIMLoco to a custom robot dog in Isaac Gym: proprioception-only (46-dim single-frame observation × 6 history), achieving 0.25–0.35 cm height variation and 20 cm obstacle traversal. Full pipeline: Isaac Gym training → MuJoCo sim2sim → custom sim2real deployment.">基于 Isaac Gym 仿真环境，迁移 HIMLoco 到自研机器狗：纯本体感知（46维单帧观测x6历史），实现 0.25cm ~ 0.35cm 的高度变换以及 20cm 的越障功能。isaacgym 训练 -> mujoco sim2sim 验证 -> 自研 sim2real 部署框架全流程可复现。</p>
     </header>
 
     <article class="detail-body">
-      <h2>演示视频</h2>
+      <h2 data-zh="演示视频" data-en="Demo Videos">演示视频</h2>
       <div class="demo-video">
         <video src="../assets/stairs.mp4" controls preload="metadata" playsinline></video>
-        <p class="demo-caption">上楼梯</p>
+        <p class="demo-caption" data-zh="上楼梯" data-en="Stair Climbing">上楼梯</p>
       </div>
       <div class="demo-video">
         <video src="../assets/low-posture.mp4" controls preload="metadata" playsinline></video>
-        <p class="demo-caption">低趴</p>
+        <p class="demo-caption" data-zh="低趴" data-en="Low Posture">低趴</p>
       </div>
 
-      <h2>项目背景</h2>
-      <p>针对 ROBOCON 四足赛道障碍赛中多种障碍（楼梯、斜坡）的通过需求，主导自制四足机器人的强化学习模型训练和 sim2real 框架编写，并完成 Orange Pi 5 Plus 边缘端部署。针对任务赛中全自动要求，完成多模态视觉数据的实时采集、目标检测算法的端侧边缘部署以及导航的具体流程实现。 </p>
+      <h2 data-zh="项目背景" data-en="Background">项目背景</h2>
+      <p data-zh="针对 ROBOCON 四足赛道障碍赛中多种障碍（楼梯、斜坡）的通过需求，主导自制四足机器人的强化学习模型训练和 sim2real 框架编写，并完成 Orange Pi 5 Plus 边缘端部署。针对任务赛中全自动要求，完成多模态视觉数据的实时采集、目标检测算法的端侧边缘部署以及导航的具体流程实现。 " data-en="Led RL model training and sim2real framework development for a custom quadruped, including Orange Pi 5 Plus edge deployment, to handle diverse obstacles (stairs, slopes) in the ROBOCON quadruped track. For full autonomy, implemented real-time multimodal vision capture, on-edge object detection and navigation.">针对 ROBOCON 四足赛道障碍赛中多种障碍（楼梯、斜坡）的通过需求，主导自制四足机器人的强化学习模型训练和 sim2real 框架编写，并完成 Orange Pi 5 Plus 边缘端部署。针对任务赛中全自动要求，完成多模态视觉数据的实时采集、目标检测算法的端侧边缘部署以及导航的具体流程实现。 </p>
 
-      <h2>方法</h2>
+      <h2 data-zh="方法" data-en="Method">方法</h2>
       <ul>
-        <li>强化学习模型训练：迁移 HIMLoco 框架，添加高度感知维度实现可控制蹲起，使用非对称 actor-critic 设计提高模型质量，设计包含地形高度图、关节对称性及静止稳定性的复合奖励函数；加大域随机化增强模型鲁棒性，并通过 sim2sim 在 mujoco 中进行验证，实现模型对于复杂地形的良好通过率和自身稳态。</li>
-        <li>sim2real部署：自研 Sim2Real 部署，在 Orange Pi 5 Plus 边缘端实现 ONNX 模型推理；根据改进框架的观测维度构造，同步 IMU 姿态数据与电机编码器反馈，解决传感器噪声干扰问题；实现 “200Hz状态采集 - 50Hz策略推理 - 200Hz电机控制” 的实时闭环控制，配有倾倒保护等安全措施，并向上提供控制接口。</li>
-        <li>视觉系统集成：选型并调试 Intel RealSense D435/D455 深度相机，通过手眼标定实现 RGB-D 数据对齐；训练轻量化 YOLOv12 模型并进行 INT8 量化，在边缘端实现 目标检测，辅助上层导航决策，有效解决复杂光照下的目标丢失问题。</li>
-        <li>全自动逻辑：基于 Mid360 激光雷达 与 Super_LIO 算法构建局部地图，设计状态机管理机器人的蹲起、吸取物块等行为，结合视觉系统实现全流程无人工干预自主运行。</li>
+        <li data-zh="强化学习模型训练：迁移 HIMLoco 框架，添加高度感知维度实现可控制蹲起，使用非对称 actor-critic 设计提高模型质量，设计包含地形高度图、关节对称性及静止稳定性的复合奖励函数；加大域随机化增强模型鲁棒性，并通过 sim2sim 在 mujoco 中进行验证，实现模型对于复杂地形的良好通过率和自身稳态。" data-en="<li>RL training: migrated HIMLoco, added height perception for controlled sit-stand, used asymmetric actor-critic, designed a composite reward with terrain height map, joint symmetry and stability; increased domain randomization and validated via MuJoCo sim2sim for robust complex-terrain traversal.</li>">强化学习模型训练：迁移 HIMLoco 框架，添加高度感知维度实现可控制蹲起，使用非对称 actor-critic 设计提高模型质量，设计包含地形高度图、关节对称性及静止稳定性的复合奖励函数；加大域随机化增强模型鲁棒性，并通过 sim2sim 在 mujoco 中进行验证，实现模型对于复杂地形的良好通过率和自身稳态。</li>
+        <li data-zh="sim2real部署：自研 Sim2Real 部署，在 Orange Pi 5 Plus 边缘端实现 ONNX 模型推理；根据改进框架的观测维度构造，同步 IMU 姿态数据与电机编码器反馈，解决传感器噪声干扰问题；实现 “200Hz状态采集 - 50Hz策略推理 - 200Hz电机控制” 的实时闭环控制，配有倾倒保护等安全措施，并向上提供控制接口。" data-en="<li>Sim2real: custom deployment with ONNX inference on Orange Pi 5 Plus; synchronized IMU and encoder feedback to reduce sensor noise; real-time loop of 200 Hz state sampling – 50 Hz policy inference – 200 Hz motor control, with fall protection and a control API.</li>">sim2real部署：自研 Sim2Real 部署，在 Orange Pi 5 Plus 边缘端实现 ONNX 模型推理；根据改进框架的观测维度构造，同步 IMU 姿态数据与电机编码器反馈，解决传感器噪声干扰问题；实现 “200Hz状态采集 - 50Hz策略推理 - 200Hz电机控制” 的实时闭环控制，配有倾倒保护等安全措施，并向上提供控制接口。</li>
+        <li data-zh="视觉系统集成：选型并调试 Intel RealSense D435/D455 深度相机，通过手眼标定实现 RGB-D 数据对齐；训练轻量化 YOLOv12 模型并进行 INT8 量化，在边缘端实现 目标检测，辅助上层导航决策，有效解决复杂光照下的目标丢失问题。" data-en="<li>Vision: selected and tuned Intel RealSense D435/D455 depth cameras, aligned RGB-D via hand-eye calibration; trained a lightweight YOLOv12 with INT8 quantization for on-edge detection to assist navigation, reducing target loss under complex lighting.</li>">视觉系统集成：选型并调试 Intel RealSense D435/D455 深度相机，通过手眼标定实现 RGB-D 数据对齐；训练轻量化 YOLOv12 模型并进行 INT8 量化，在边缘端实现 目标检测，辅助上层导航决策，有效解决复杂光照下的目标丢失问题。</li>
+        <li data-zh="全自动逻辑：基于 Mid360 激光雷达 与 Super_LIO 算法构建局部地图，设计状态机管理机器人的蹲起、吸取物块等行为，结合视觉系统实现全流程无人工干预自主运行。" data-en="<li>Full autonomy: built local maps with Livox Mid360 + Super_LIO, designed a state machine for sit-stand and object pickup, combined with vision for fully autonomous operation.</li>">全自动逻辑：基于 Mid360 激光雷达 与 Super_LIO 算法构建局部地图，设计状态机管理机器人的蹲起、吸取物块等行为，结合视觉系统实现全流程无人工干预自主运行。</li>
       </ul>
 
 
@@ -45,21 +48,22 @@
     
 
 
-      <h2>结果</h2>
-      <p>该四足机器人经过实际测试，可实现稳定通过各种复杂地形，包括楼梯、斜坡和沟壑等，具有良好的适应性和鲁棒性，且实现全自动导航功能。</p>
+      <h2 data-zh="结果" data-en="Results">结果</h2>
+      <p data-zh="该四足机器人经过实际测试，可实现稳定通过各种复杂地形，包括楼梯、斜坡和沟壑等，具有良好的适应性和鲁棒性，且实现全自动导航功能。" data-en="<p>Tested in real-world scenarios, the quadruped stably traverses complex terrain including stairs, slopes and ditches with strong robustness, and achieves fully autonomous navigation.</p>">该四足机器人经过实际测试，可实现稳定通过各种复杂地形，包括楼梯、斜坡和沟壑等，具有良好的适应性和鲁棒性，且实现全自动导航功能。</p>
 
-      <h2>参考资料</h2>
+      <h2 data-zh="参考资料" data-en="References">参考资料</h2>
       <ul>
       </ul>
     </article>
 
     <div class="detail-links">
-      <a class="btn btn-primary" href="https://github.com/uwvwko-zzz/uw-himloco" target="_blank" rel="noopener">训练框架 · uw-himloco</a>
-      <a class="btn" href="https://github.com/uwvwko-zzz/himdog" target="_blank" rel="noopener">部署框架 · himdog</a>
+      <a class="btn btn-primary" href="https://github.com/uwvwko-zzz/uw-himloco" target="_blank" rel="noopener" data-zh="训练框架 · uw-himloco" data-en="Training framework · uw-himloco">训练框架 · uw-himloco</a>
+      <a class="btn" href="https://github.com/uwvwko-zzz/himdog" target="_blank" rel="noopener" data-zh="部署框架 · himdog" data-en="Deployment framework · himdog">部署框架 · himdog</a>
     </div>
 
-    <footer class="detail-footer">© 2026 uwvwko · 返回 <a href="../index.html">首页</a></footer>
+    <footer class="detail-footer">© 2026 uwvwko · <span data-zh="返回" data-en="Back to">返回</span> <a href="../index.html" data-zh="首页" data-en="Home">首页</a></footer>
   </main>
+  <script src="../assets/i18n.js"></script>
   <script src="../assets/app.js"></script>
 </body>
 </html>

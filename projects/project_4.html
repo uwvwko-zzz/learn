@@ -10,72 +10,76 @@
 <body>
   <div id="progress"></div>
   <main class="detail-wrap">
-    <a href="../index.html#projects" class="back-link">← 返回项目列表</a>
+    <div class="detail-topbar">
+      <a href="../index.html#projects" class="back-link" data-zh="← 返回项目列表" data-en="← Back to Projects">← 返回项目列表</a>
+      <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch language" title="中 / EN"><span data-lang-label>EN</span></button>
+    </div>
 
     <header class="detail-header">
-      <h1 class="detail-title">自研轮式四足机器人训练框架</h1>
+      <h1 class="detail-title" data-zh="自研轮式四足机器人训练框架" data-en="Custom Wheel-Legged Quadruped Training Framework">自研轮式四足机器人训练框架</h1>
       <p class="detail-date">2026.11-至今</p>
-      <p class="detail-lead">基于 MJLab 自研的 Dog27 轮足机器人强化学习框架。已实现的动作包括楼梯、斜坡与粗糙路面通行、深度视觉踩桩、跨越 80 cm 沟壑、登上 100 cm 高台、无视觉盲爬100cm、跌倒自恢复、双后轮支撑、侧滚、侧空翻、招手和立定跳跃100cm。</p>
-      <p class="detail-lead">框架还实现了窄轮距登阶、独木桥、越高墙、站立与低趴切换、三轮支撑挥腿、跑跳的训练任务，支持 ONNX 导出，以及在 27RC 仿真赛道上保留机器人状态并切换策略。</p>
+      <p class="detail-lead" data-zh="基于 MJLab 自研的 Dog27 轮足机器人强化学习框架。已实现的动作包括楼梯、斜坡与粗糙路面通行、深度视觉踩桩、跨越 80 cm 沟壑、登上 100 cm 高台、无视觉盲爬100cm、跌倒自恢复、双后轮支撑、侧滚、侧空翻、招手和立定跳跃100cm。" data-en="A custom RL framework for the Dog27 wheel-legged robot built on MJLab. Implemented skills include stairs, slopes and rough terrain traversal, vision-based stepping stones, 80 cm gap crossing, 100 cm platform climbing, blind 100 cm climbing, fall recovery, dual rear-wheel support, side roll, side flip, waving and a 100 cm standing jump.">基于 MJLab 自研的 Dog27 轮足机器人强化学习框架。已实现的动作包括楼梯、斜坡与粗糙路面通行、深度视觉踩桩、跨越 80 cm 沟壑、登上 100 cm 高台、无视觉盲爬100cm、跌倒自恢复、双后轮支撑、侧滚、侧空翻、招手和立定跳跃100cm。</p>
+      <p class="detail-lead" data-zh="框架还实现了窄轮距登阶、独木桥、越高墙、站立与低趴切换、三轮支撑挥腿、跑跳的训练任务，支持 ONNX 导出，以及在 27RC 仿真赛道上保留机器人状态并切换策略。" data-en="The framework also trains narrow-track stair climbing, balance-beam walking, high-wall climbing, stand/low-posture switching, three-wheel leg waving and running jumps, with ONNX export and in-track policy switching that preserves robot state on the 27RC simulation course.">框架还实现了窄轮距登阶、独木桥、越高墙、站立与低趴切换、三轮支撑挥腿、跑跳的训练任务，支持 ONNX 导出，以及在 27RC 仿真赛道上保留机器人状态并切换策略。</p>
     </header>
 
     <article class="detail-body">
-      <h2>仿真演示</h2>
+      <h2 data-zh="仿真演示" data-en="Simulation Demos">仿真演示</h2>
       <div class="demo-video">
         <video src="../assets/dog27-general-terrain.mp4" controls preload="metadata" playsinline aria-label="通用地形行驶"></video>
-        <p class="demo-caption">通用地形 · 同一策略通过楼梯、斜坡和粗糙路面</p>
+        <p class="demo-caption" data-zh="通用地形 · 同一策略通过楼梯、斜坡和粗糙路面" data-en="General terrain · one policy for stairs, slopes and rough ground">通用地形 · 同一策略通过楼梯、斜坡和粗糙路面</p>
       </div>
       <div class="demo-video">
         <video src="../assets/dog27-blind-climb.mp4" controls preload="metadata" playsinline aria-label="盲爬 100 cm 高台"></video>
-        <p class="demo-caption">盲爬 · 仅用本体观测登上 100 cm 高台</p>
+        <p class="demo-caption" data-zh="盲爬 · 仅用本体观测登上 100 cm 高台" data-en="Blind climb · 100 cm platform using proprioception only">盲爬 · 仅用本体观测登上 100 cm 高台</p>
       </div>
       <div class="demo-video">
         <video src="../assets/dog27-jump.mp4" controls preload="metadata" playsinline aria-label="立定向前跳跃"></video>
-        <p class="demo-caption">立定跳跃 · 目标机身高度 1.00 m、距离 1.20 m</p>
+        <p class="demo-caption" data-zh="立定跳跃 · 目标机身高度 1.00 m、距离 1.20 m" data-en="Standing jump · target body height 1.00 m, distance 1.20 m">立定跳跃 · 目标机身高度 1.00 m、距离 1.20 m</p>
       </div>
       <div class="demo-video">
         <video src="../assets/dog27-vision-stones.mp4" controls preload="metadata" playsinline aria-label="视觉踩桩"></video>
-        <p class="demo-caption">视觉踩桩 · 深度图与策略回放</p>
+        <p class="demo-caption" data-zh="视觉踩桩 · 深度图与策略回放" data-en="Vision stepping stones · depth image and policy replay">视觉踩桩 · 深度图与策略回放</p>
       </div>
       <div class="demo-video">
         <video src="../assets/dog27-gap-80cm.mp4" controls preload="metadata" playsinline aria-label="跨越 80 cm 沟壑"></video>
-        <p class="demo-caption">跨越 80 cm 沟壑</p>
+        <p class="demo-caption" data-zh="跨越 80 cm 沟壑" data-en="Crossing an 80 cm gap">跨越 80 cm 沟壑</p>
       </div>
       <div class="demo-video">
         <video src="../assets/dog27-platform-100cm.mp4" controls preload="metadata" playsinline aria-label="登上 100 cm 高台"></video>
-        <p class="demo-caption">登上 100 cm 高台</p>
+        <p class="demo-caption" data-zh="登上 100 cm 高台" data-en="Climbing a 100 cm platform">登上 100 cm 高台</p>
       </div>
       <div class="demo-video">
         <video src="../assets/dog27-recovery.mp4" controls preload="metadata" playsinline aria-label="平地跌倒自恢复"></video>
-        <p class="demo-caption">跌倒自恢复 · 平地</p>
+        <p class="demo-caption" data-zh="跌倒自恢复 · 平地" data-en="Fall recovery · flat ground">跌倒自恢复 · 平地</p>
       </div>
       <div class="demo-video">
         <video src="../assets/dog27-biped.mp4" controls preload="metadata" playsinline aria-label="双足支撑"></video>
-        <p class="demo-caption">双足支撑</p>
+        <p class="demo-caption" data-zh="双足支撑" data-en="Bipedal support">双足支撑</p>
       </div>
       <div class="demo-video">
         <video src="../assets/dog27-side-roll.mp4" controls preload="metadata" playsinline aria-label="侧滚"></video>
-        <p class="demo-caption">侧滚</p>
+        <p class="demo-caption" data-zh="侧滚" data-en="Side roll">侧滚</p>
       </div>
       <div class="demo-video">
         <video src="../assets/dog27-side-flip.mp4" controls preload="metadata" playsinline aria-label="侧空翻"></video>
-        <p class="demo-caption">侧空翻</p>
+        <p class="demo-caption" data-zh="侧空翻" data-en="Side flip">侧空翻</p>
       </div>
 
   
 
-      <h2>方法</h2>
+      <h2 data-zh="方法" data-en="Method">方法</h2>
       <ul>
-        <li><strong>统一轮腿控制。</strong> 策略在 50 Hz 下输出 12 个腿关节的位置偏移和 4 个车轮的目标转速。盲走和盲爬使用连续 5 帧的本体观测，包括机身角速度、投影重力、腿关节状态、轮速、上一拍动作和速度指令。训练与回放对齐关节顺序、站姿参考和动作缩放。</li>
-        <li><strong>按接触和落点训练专项动作。</strong> 通用移动在楼梯、斜坡和粗糙地形上学习速度跟踪。高台任务分别确认前轮和后轮登台，再检查四轮是否在台面站稳。跨沟任务检查四轮是否到达对岸并形成持续支撑，据此调整沟宽。立定跳跃锁存目标高度和距离，用机身最高点、首次落地位置及落地后的状态评估一次跳跃。侧滚、侧空翻和跌倒恢复分别训练，覆盖从动作触发到重新支撑的完整过程。</li>
-        <li><strong>从地形真值蒸馏到深度视觉。</strong> 先用 PPO 训练能读取仿真高程、路径目标和接触状态的 Teacher。踩桩时，Teacher 按赛道规则依次确认六个桩，再以四轮落到出口台作为完成条件。Student 在同一场景中执行自己的动作，由冻结的 Teacher 对当前状态提供动作标签，最终仅用本体历史和深度图推理。跨沟与高台也训练了共用的视觉 Student。</li>
-        <li><strong>ONNX 导出与 27RC 仿真联调。</strong> 导出时保存观测项、历史长度和动作映射等元数据，MuJoCo 播放器加载时检查接口。赛道内可在线切换普通移动、窄轮距、站立／低趴和跳跃策略，切换时保留机身位置、朝向、关节姿态和速度，重新初始化新策略的观测历史。</li>
+        <li data-zh="<strong>统一轮腿控制。</strong> 策略在 50 Hz 下输出 12 个腿关节的位置偏移和 4 个车轮的目标转速。盲走和盲爬使用连续 5 帧的本体观测，包括机身角速度、投影重力、腿关节状态、轮速、上一拍动作和速度指令。训练与回放对齐关节顺序、站姿参考和动作缩放。" data-en="<strong>Unified wheel-leg control.</strong> The policy outputs 12 leg-joint position offsets and 4 wheel target speeds at 50 Hz. Blind walk/climb use 5 consecutive frames of proprioception: body angular velocity, projected gravity, leg joint state, wheel speed, previous action and velocity command. Training and replay align joint order, stance reference and action scaling."><strong>统一轮腿控制。</strong> 策略在 50 Hz 下输出 12 个腿关节的位置偏移和 4 个车轮的目标转速。盲走和盲爬使用连续 5 帧的本体观测，包括机身角速度、投影重力、腿关节状态、轮速、上一拍动作和速度指令。训练与回放对齐关节顺序、站姿参考和动作缩放。</li>
+        <li data-zh="<strong>按接触和落点训练专项动作。</strong> 通用移动在楼梯、斜坡和粗糙地形上学习速度跟踪。高台任务分别确认前轮和后轮登台，再检查四轮是否在台面站稳。跨沟任务检查四轮是否到达对岸并形成持续支撑，据此调整沟宽。立定跳跃锁存目标高度和距离，用机身最高点、首次落地位置及落地后的状态评估一次跳跃。侧滚、侧空翻和跌倒恢复分别训练，覆盖从动作触发到重新支撑的完整过程。" data-en="<strong>Skill training by contact and foothold.</strong> Locomotion learns velocity tracking on stairs, slopes and rough terrain. Platform tasks verify front then rear wheel ascent and check that all four wheels stand steadily. Gap tasks verify all wheels reach the far side with sustained support to adjust gap width. Standing jumps latch target height and distance, scoring each jump by peak body height, first landing spot and post-landing state. Side roll, side flip and fall recovery are trained separately across the full trigger-to-support cycle."><strong>按接触和落点训练专项动作。</strong> 通用移动在楼梯、斜坡和粗糙地形上学习速度跟踪。高台任务分别确认前轮和后轮登台，再检查四轮是否在台面站稳。跨沟任务检查四轮是否到达对岸并形成持续支撑，据此调整沟宽。立定跳跃锁存目标高度和距离，用机身最高点、首次落地位置及落地后的状态评估一次跳跃。侧滚、侧空翻和跌倒恢复分别训练，覆盖从动作触发到重新支撑的完整过程。</li>
+        <li data-zh="<strong>从地形真值蒸馏到深度视觉。</strong> 先用 PPO 训练能读取仿真高程、路径目标和接触状态的 Teacher。踩桩时，Teacher 按赛道规则依次确认六个桩，再以四轮落到出口台作为完成条件。Student 在同一场景中执行自己的动作，由冻结的 Teacher 对当前状态提供动作标签，最终仅用本体历史和深度图推理。跨沟与高台也训练了共用的视觉 Student。" data-en="<strong>Distilling terrain ground truth into depth vision.</strong> First train a PPO Teacher with access to sim height maps, path targets and contact states. For stepping stones, the Teacher confirms six stones in order and completion is four wheels on the exit platform. The Student acts in the same scene while the frozen Teacher labels actions for the current state; inference finally uses only proprioceptive history and depth images. Shared vision Students are also trained for gaps and platforms."><strong>从地形真值蒸馏到深度视觉。</strong> 先用 PPO 训练能读取仿真高程、路径目标和接触状态的 Teacher。踩桩时，Teacher 按赛道规则依次确认六个桩，再以四轮落到出口台作为完成条件。Student 在同一场景中执行自己的动作，由冻结的 Teacher 对当前状态提供动作标签，最终仅用本体历史和深度图推理。跨沟与高台也训练了共用的视觉 Student。</li>
+        <li data-zh="<strong>ONNX 导出与 27RC 仿真联调。</strong> 导出时保存观测项、历史长度和动作映射等元数据，MuJoCo 播放器加载时检查接口。赛道内可在线切换普通移动、窄轮距、站立／低趴和跳跃策略，切换时保留机身位置、朝向、关节姿态和速度，重新初始化新策略的观测历史。" data-en="<strong>ONNX export and 27RC simulation integration.</strong> Export saves metadata (observation items, history length, action mapping) and the MuJoCo player checks the interface on load. The track can switch online between normal locomotion, narrow track, stand/low posture and jumping, preserving body position, orientation, joint pose and velocity while reinitializing the new policy’s observation history."><strong>ONNX 导出与 27RC 仿真联调。</strong> 导出时保存观测项、历史长度和动作映射等元数据，MuJoCo 播放器加载时检查接口。赛道内可在线切换普通移动、窄轮距、站立／低趴和跳跃策略，切换时保留机身位置、朝向、关节姿态和速度，重新初始化新策略的观测历史。</li>
       </ul>
 
     </article>
 
-    <footer class="detail-footer">© 2026 uwvwko · 返回 <a href="../index.html">首页</a></footer>
+    <footer class="detail-footer">© 2026 uwvwko · <span data-zh="返回" data-en="Back to">返回</span> <a href="../index.html" data-zh="首页" data-en="Home">首页</a></footer>
   </main>
+  <script src="../assets/i18n.js"></script>
   <script src="../assets/app.js"></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>uwvwko · 个人主页</title>
-  <meta name="description" content="四足机器人强化学习、仿真与 sim-to-real 的个人主页与作品集。" />
+  <title>uwvwko · Portfolio</title>
+  <meta name="description" content="Portfolio of quadruped robot reinforcement learning, simulation and sim-to-real." />
   <link rel="stylesheet" href="./assets/style.css?v=portfolio-2" />
 </head>
 <body>
@@ -16,10 +16,13 @@
       <div class="site-header-inner">
         <a class="wordmark" href="#home">uwvwko</a>
         <nav class="site-nav" aria-label="主导航">
-          <a href="#projects">项目</a>
-          <a href="#timeline">经历</a>
-          <a href="./notes/">笔记</a>
-          <a href="#contact">联系</a>
+          <a href="#projects" data-zh="项目" data-en="Projects">项目</a>
+          <a href="#timeline" data-zh="经历" data-en="Experience">经历</a>
+          <a href="./notes/" data-zh="笔记" data-en="Notes">笔记</a>
+          <a href="#contact" data-zh="联系" data-en="Contact">联系</a>
+          <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch language" title="中 / EN">
+            <span data-lang-label>EN</span>
+          </button>
           <button type="button" class="theme-switch" id="theme-toggle" aria-label="切换深色或浅色主题">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.4-.03-.8-.08-1.2A7 7 0 0 1 12 3z"/></svg>
           </button>
@@ -34,9 +37,9 @@
             <img src="./assets/avatar.jpg" alt="" width="42" height="42" />
             <span>uwvwko</span>
           </div>
-          <h1 class="hero-name">四足机器人<br />强化学习与运控<span>。</span></h1>
-          <p class="hero-subtitle">专注轮足机器人的运动策略，从并行仿真训练到真机部署。</p>
-          <a class="hero-link" href="#projects">查看项目 <span aria-hidden="true">↓</span></a>
+          <h1 class="hero-name" data-zh="四足机器人<br />强化学习与运控<span>。</span>" data-en="Quadruped Robots<br />RL &amp; Locomotion<span>.</span>">四足机器人<br />强化学习与运控<span>。</span></h1>
+          <p class="hero-subtitle" data-zh="专注轮足机器人的运动策略，从并行仿真训练到真机部署。" data-en="Focused on locomotion policies for wheel-legged robots — from parallel simulation training to real-world deployment.">专注轮足机器人的运动策略，从并行仿真训练到真机部署。</p>
+          <a class="hero-link" href="#projects" data-zh="查看项目 ↓" data-en="View Projects ↓">查看项目 <span aria-hidden="true">↓</span></a>
           <div id="social">
           <div class="social-row">
             <a class="social-chip" href="https://github.com/uwvwko-zzz" target="_blank" rel="noopener">
@@ -45,11 +48,11 @@
             </a>
             <a class="social-chip" href="https://space.bilibili.com/3546873319131594?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 8.1 20 6.3a1 1 0 0 0-1.4-1.4l-1.9 1.9H7.3L5.4 4.9A1 1 0 0 0 4 6.3l1.8 1.8A4 4 0 0 0 4 11v6a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-6a4 4 0 0 0-1.8-2.9zM8 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm8 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
-              B站
+              <span data-zh="B站" data-en="Bilibili">B站</span>
             </a>
             <button class="social-chip" type="button" data-copy-email="2478920603@qq.com" aria-label="复制 QQ 邮箱">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
-              QQ 邮箱
+              <span data-zh="QQ 邮箱" data-en="QQ Email">QQ 邮箱</span>
             </button>
             <button class="social-chip" type="button" data-copy-email="uwvwko@gmail.com" aria-label="复制 Gmail">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
@@ -62,8 +65,8 @@
         <figure class="hero-demo">
           <video id="hero-video" src="./assets/dog27-side-flip.mp4" poster="./assets/dog27-side-flip-poster.webp" controls muted playsinline preload="none" aria-label="Dog27 侧空翻仿真"></video>
           <figcaption>
-            <span>Dog27 · 侧空翻仿真</span>
-            <a href="./projects/project_4.html">项目详情 ↗</a>
+            <span data-zh="Dog27 · 侧空翻仿真" data-en="Dog27 · Side-flip simulation">Dog27 · 侧空翻仿真</span>
+            <a href="./projects/project_4.html" data-zh="项目详情 ↗" data-en="Project details ↗">项目详情 ↗</a>
           </figcaption>
         </figure>
       </section>
@@ -71,7 +74,7 @@
       <!-- 精选项目 -->
       <section id="projects" class="reveal">
         <div class="section-head-center">
-          <h2 class="section-big">项目作品</h2>
+          <h2 class="section-big" data-zh="项目作品" data-en="Selected Projects">项目作品</h2>
         </div>
 
         <div class="project-list">
@@ -82,10 +85,10 @@
               <img src="./assets/proj-dog27.png" alt="Dog27 轮足机器人项目封面" />
             </div>
             <div class="project-info">
-              <h3 class="project-title">自研轮式四足机器人训练框架</h3>
-              <p class="project-date">2026.11-至今</p>
-              <p class="project-desc">基于 MJLab 的自研轮足控制框架。覆盖通用地形、视觉踩桩、跨沟、盲爬、跳跃与跌倒恢复，并支持在 27RC 仿真赛道切换 ONNX 策略。</p>
-              <span class="project-more">查看详情 →</span>
+              <h3 class="project-title" data-zh="自研轮式四足机器人训练框架" data-en="Custom Wheel-Legged Quadruped Training Framework">自研轮式四足机器人训练框架</h3>
+              <p class="project-date" data-zh="2026.11-至今" data-en="2026.11 – Present">2026.11-至今</p>
+              <p class="project-desc" data-zh="基于 MJLab 的自研轮足控制框架。覆盖通用地形、视觉踩桩、跨沟、盲爬、跳跃与跌倒恢复，并支持在 27RC 仿真赛道切换 ONNX 策略。" data-en="A custom wheel-legged control framework built on MJLab. Covers general terrain, vision-based stepping stones, gap crossing, blind climbing, jumping and fall recovery, with ONNX policy switching on the 27RC simulation track.">基于 MJLab 的自研轮足控制框架。覆盖通用地形、视觉踩桩、跨沟、盲爬、跳跃与跌倒恢复，并支持在 27RC 仿真赛道切换 ONNX 策略。</p>
+              <span class="project-more" data-zh="查看详情 →" data-en="View details →">查看详情 →</span>
             </div>
           </article>
 
@@ -96,14 +99,14 @@
               <img src="./assets/proj-go2-go2w.png" alt="宇树 Go2 / Go2W 开源项目封面" />
             </div>
             <div class="project-info">
-              <h3 class="project-title">宇树go2/go2w开源项目</h3>
-              <p class="project-date">2026.8-至今</p>
-              <p class="project-desc">Go2 后空翻的 Isaac Gym 训练与真机直力矩部署，以及 Go2W 的世界模型训练、盲走和深度视觉过障。</p>
+              <h3 class="project-title" data-zh="宇树go2/go2w开源项目" data-en="Unitree Go2 / Go2W Open Source">宇树go2/go2w开源项目</h3>
+              <p class="project-date" data-zh="2026.8-至今" data-en="2026.8 – Present">2026.8-至今</p>
+              <p class="project-desc" data-zh="Go2 后空翻的 Isaac Gym 训练与真机直力矩部署，以及 Go2W 的世界模型训练、盲走和深度视觉过障。" data-en="Isaac Gym training and real-robot direct torque deployment for Go2 backflips, plus world-model training, blind walking and depth-vision obstacle traversal for Go2W.">Go2 后空翻的 Isaac Gym 训练与真机直力矩部署，以及 Go2W 的世界模型训练、盲走和深度视觉过障。</p>
               <div class="project-repo-links">
-                <a href="https://github.com/uwvwko-zzz/uw-backflip" target="_blank" rel="noopener">go2后空翻：uw-backflip ↗</a>
+                <a href="https://github.com/uwvwko-zzz/uw-backflip" target="_blank" rel="noopener" data-zh="go2后空翻：uw-backflip ↗" data-en="Go2 Backflip: uw-backflip ↗">go2后空翻：uw-backflip ↗</a>
                 <a href="https://github.com/uwvwko-zzz/go2w-supermimic" target="_blank" rel="noopener">go2w-supermimic ↗</a>
               </div>
-              <span class="project-more">查看详情 →</span>
+              <span class="project-more" data-zh="查看详情 →" data-en="View details →">查看详情 →</span>
             </div>
           </article>
 
@@ -114,11 +117,11 @@
               <img src="./assets/proj-internship.png" alt="实习项目合集封面" />
             </div>
             <div class="project-info">
-              <h3 class="project-title">四川省一千帧人工智能科技有限责任公司实习项目合集</h3>
+              <h3 class="project-title" data-zh="四川省一千帧人工智能科技有限责任公司实习项目合集" data-en="Yiqianzheng AI Internship Projects">四川省一千帧人工智能科技有限责任公司实习项目合集</h3>
               <p class="project-date">2026.8-2026.11</p>
-              <p class="project-desc">完成轮足跑跳、急转和同侧两轮支撑的专项训练，以及 12 自由度串联四足上下台阶的实机联调。</p>
+              <p class="project-desc" data-zh="完成轮足跑跳、急转和同侧两轮支撑的专项训练，以及 12 自由度串联四足上下台阶的实机联调。" data-en="Wheel-legged running/jumping, sharp turns and same-side two-wheel support training, plus real-robot tuning of a 12-DoF serial quadruped for stair climbing.">完成轮足跑跳、急转和同侧两轮支撑的专项训练，以及 12 自由度串联四足上下台阶的实机联调。</p>
               
-              <span class="project-more">查看详情 →</span>
+              <span class="project-more" data-zh="查看详情 →" data-en="View details →">查看详情 →</span>
             </div>
           </article>
 
@@ -129,14 +132,14 @@
               <img src="./assets/proj-quadruped.png" alt="25届ROBOCON四足机器人" />
             </div>
             <div class="project-info">
-              <h3 class="project-title">25届ROBOCON全国大学生机器人大赛-四足机器人</h3>
+              <h3 class="project-title" data-zh="25届ROBOCON全国大学生机器人大赛-四足机器人" data-en="25th ROBOCON – Quadruped Robot">25届ROBOCON全国大学生机器人大赛-四足机器人</h3>
               <p class="project-date">2025.12-2026.6</p>
-              <p class="project-desc">将 HIMLoco 迁移到自研四足平台，实现纯本体感知的姿态调节和 20 cm 越障，覆盖 Isaac Gym、MuJoCo 和实机部署。</p>
+              <p class="project-desc" data-zh="将 HIMLoco 迁移到自研四足平台，实现纯本体感知的姿态调节和 20 cm 越障，覆盖 Isaac Gym、MuJoCo 和实机部署。" data-en="Migrated HIMLoco to a custom quadruped platform, enabling proprioception-only posture control and 20 cm obstacle traversal across Isaac Gym, MuJoCo and real-robot deployment.">将 HIMLoco 迁移到自研四足平台，实现纯本体感知的姿态调节和 20 cm 越障，覆盖 Isaac Gym、MuJoCo 和实机部署。</p>
               <div class="project-repo-links">
-                <a href="https://github.com/uwvwko-zzz/uw-himloco" target="_blank" rel="noopener">训练框架：uw-himloco ↗</a>
-                <a href="https://github.com/uwvwko-zzz/himdog" target="_blank" rel="noopener">部署框架：himdog ↗</a>
+                <a href="https://github.com/uwvwko-zzz/uw-himloco" target="_blank" rel="noopener" data-zh="训练框架：uw-himloco ↗" data-en="Training: uw-himloco ↗">训练框架：uw-himloco ↗</a>
+                <a href="https://github.com/uwvwko-zzz/himdog" target="_blank" rel="noopener" data-zh="部署框架：himdog ↗" data-en="Deployment: himdog ↗">部署框架：himdog ↗</a>
               </div>
-              <span class="project-more">查看详情 →</span>
+              <span class="project-more" data-zh="查看详情 →" data-en="View details →">查看详情 →</span>
             </div>
           </article>
 </div>
@@ -144,25 +147,25 @@
 
       <!-- 关于我 -->
       <section id="about" class="reveal">
-        <h2 class="section-title">关于我</h2>
+        <h2 class="section-title" data-zh="关于我" data-en="About Me">关于我</h2>
         <div class="prose">
-          <p>你好，我是 uwvwko ，大三在校，专注于<strong>机器人强化学习</strong><strong>及开发。</p>
-          <p>热衷于钻研机器人技术，作为学校机器人战队的视觉组组长，负责机器人的视觉识别，雷达导航和强化运控。</p>
+          <p data-zh="你好，我是 uwvwko，大三在校，专注于&lt;strong&gt;机器人强化学习&lt;/strong&gt;及&lt;strong&gt;开发&lt;/strong&gt;。" data-en="Hi, I’m uwvwko, a junior student, focused on &lt;strong&gt;robot reinforcement learning&lt;/strong&gt; and &lt;strong&gt;development&lt;/strong&gt;.">你好，我是 uwvwko ，大三在校，专注于<strong>机器人强化学习</strong>及<strong>开发</strong>。</p>
+          <p data-zh="热衷于钻研机器人技术，作为学校机器人战队的视觉组组长，负责机器人的视觉识别，雷达导航和强化运控。" data-en="Passionate about robotics. As the leader of the vision team in my university’s robotics club, I work on visual recognition, LiDAR navigation and RL-based locomotion.">热衷于钻研机器人技术，作为学校机器人战队的视觉组组长，负责机器人的视觉识别，雷达导航和强化运控。</p>
         </div>
       </section>
 
       <!-- 时间轴 / 大事件 -->
       <section id="timeline" class="reveal">
-        <h2 class="section-title">时间轴</h2>
+        <h2 class="section-title" data-zh="时间轴" data-en="Timeline">时间轴</h2>
         <div class="timeline">
           <!-- 时间轴为倒序：最新的事件放在最上面 -->
 
           <div class="timeline-item">
-            <div class="timeline-date">2026.11-至今</div>
+            <div class="timeline-date" data-zh="2026.11-至今" data-en="2026.11 – Present">2026.11-至今</div>
             <div class="timeline-node"></div>
             <div class="timeline-body">
-              <h3>第二十六届 ROBOCON</h3>
-              <p class="timeline-desc">完成16自由度轮狗的全地形通过，包括高墙沟壑梅花桩等复杂地形,作为视觉组组长代领团队备赛</p>
+              <h3 data-zh="第二十六届 ROBOCON" data-en="26th ROBOCON">第二十六届 ROBOCON</h3>
+              <p class="timeline-desc" data-zh="完成16自由度轮狗的全地形通过，包括高墙沟壑梅花桩等复杂地形,作为视觉组组长代领团队备赛" data-en="Achieved all-terrain traversal with a 16-DoF wheel-legged robot (walls, ditches, uneven terrain); led the vision team in competition prep.">完成16自由度轮狗的全地形通过，包括高墙沟壑梅花桩等复杂地形,作为视觉组组长代领团队备赛</p>
             </div>
           </div>
 
@@ -171,8 +174,8 @@
             <div class="timeline-date">2026.8-2026.11</div>
             <div class="timeline-node"></div>
             <div class="timeline-body">
-              <h3>四川省一千帧人工智能科技有限责任公司实习</h3>
-              <p class="timeline-desc">负责公司机器人的rl训练与部署，独立交付3个机器人项目及多种仿真训练任务。</p>
+              <h3 data-zh="四川省一千帧人工智能科技有限责任公司实习" data-en="Internship · Yiqianzheng AI">四川省一千帧人工智能科技有限责任公司实习</h3>
+              <p class="timeline-desc" data-zh="负责公司机器人的rl训练与部署，独立交付3个机器人项目及多种仿真训练任务。" data-en="Responsible for RL training and deployment of company robots; independently delivered 3 robot projects and various simulation training tasks.">负责公司机器人的rl训练与部署，独立交付3个机器人项目及多种仿真训练任务。</p>
             </div>
           </div>
 
@@ -181,8 +184,8 @@
             <div class="timeline-date">2025.8-2026.7</div>
             <div class="timeline-node"></div>
             <div class="timeline-body">
-              <h3>第二十五届 ROBOCON</h3>
-              <p class="timeline-desc">初期作为主赛算法负责人，后带领团队从0开辟强化学习12自由度串联狗，负责rl训练，sim2real部署，视觉识别及全自动</p>
+              <h3 data-zh="第二十五届 ROBOCON" data-en="25th ROBOCON">第二十五届 ROBOCON</h3>
+              <p class="timeline-desc" data-zh="初期作为主赛算法负责人，后带领团队从0开辟强化学习12自由度串联狗，负责rl训练，sim2real部署，视觉识别及全自动" data-en="Started as lead algorithm engineer, later led the team to build a 12-DoF serial quadruped with RL from scratch, handling RL training, sim2real deployment, vision and full autonomy.">初期作为主赛算法负责人，后带领团队从0开辟强化学习12自由度串联狗，负责rl训练，sim2real部署，视觉识别及全自动</p>
             </div>
           </div>
 
@@ -191,8 +194,8 @@
             <div class="timeline-date">2025.7</div>
             <div class="timeline-node"></div>
             <div class="timeline-body">
-              <h3>加入南华大学衡山Π机器人战队</h3>
-              <p class="timeline-desc">从视觉组开始学习，视觉感知，雷达定位，强化运控</p>
+              <h3 data-zh="加入南华大学衡山Π机器人战队" data-en="Joined Hengshan Π Robotics Team">加入南华大学衡山Π机器人战队</h3>
+              <p class="timeline-desc" data-zh="从视觉组开始学习，视觉感知，雷达定位，强化运控" data-en="Started in the vision group, learning visual perception, LiDAR localization and RL locomotion.">从视觉组开始学习，视觉感知，雷达定位，强化运控</p>
             </div>
           </div>
 
@@ -201,8 +204,8 @@
             <div class="timeline-date">2024.11</div>
             <div class="timeline-node"></div>
             <div class="timeline-body">
-              <h3>加入网络安全实验室</h3>
-              <p class="timeline-desc">学习基本基础，并成为下一任实验室负责人。</p>
+              <h3 data-zh="加入网络安全实验室" data-en="Joined Cybersecurity Lab">加入网络安全实验室</h3>
+              <p class="timeline-desc" data-zh="学习基本基础，并成为下一任实验室负责人。" data-en="Learned the fundamentals and became the next lab lead.">学习基本基础，并成为下一任实验室负责人。</p>
             </div>
           </div>
 
@@ -214,19 +217,19 @@
 
       <!-- 技术栈 -->
       <section id="stack" class="reveal">
-        <h2 class="section-title">技术栈</h2>
+        <h2 class="section-title" data-zh="技术栈" data-en="Tech Stack">技术栈</h2>
         <div class="stack-grid">
           <!-- 复制下面任意一个 .stack-card 即可新增分类 -->
           <div class="stack-card">
-            <div class="stack-card-head"><span class="stack-icon"></span><h3>机器人运控</h3></div>
+            <div class="stack-card-head"><span class="stack-icon"></span><h3 data-zh="机器人运控" data-en="Robot Locomotion">机器人运控</h3></div>
             <div class="stack-tags"><span>mjlab</span><span>isaacgym</span><span>isaaclab</span><span>sim2real</span><span>supermimic</span></div>
           </div>
           <div class="stack-card">
-            <div class="stack-card-head"><span class="stack-icon"></span><h3>机器人系统与感知</h3></div>
-            <div class="stack-tags"><span>ROS / ROS2</span><span>视觉识别</span><span>雷达slam</span><span>imu</span><span>yolo</span><span>ocr</span></div>
+            <div class="stack-card-head"><span class="stack-icon"></span><h3 data-zh="机器人系统与感知" data-en="Robot Systems &amp; Perception">机器人系统与感知</h3></div>
+            <div class="stack-tags"><span>ROS / ROS2</span><span data-zh="视觉识别" data-en="Vision">视觉识别</span><span data-zh="雷达slam" data-en="LiDAR SLAM">雷达slam</span><span>imu</span><span>yolo</span><span>ocr</span></div>
           </div>
           <div class="stack-card">
-            <div class="stack-card-head"><span class="stack-icon"></span><h3>软件与工具</h3></div>
+            <div class="stack-card-head"><span class="stack-icon"></span><h3 data-zh="软件与工具" data-en="Software &amp; Tools">软件与工具</h3></div>
             <div class="stack-tags"><span>Linux</span><span>Git</span><span>Docker</span><span>Markdown / LaTeX</span><span>python</span><span>c / c++</span></div>
           </div>
         </div>
@@ -235,13 +238,13 @@
       <!-- 联系 -->
       <section id="contact" class="reveal">
         <div class="contact-box">
-          <h2 class="contact-title">取得联系</h2>
-          <p class="contact-desc">想聊聊吗？欢迎随时联系。</p>
+          <h2 class="contact-title" data-zh="取得联系" data-en="Get in Touch">取得联系</h2>
+          <p class="contact-desc" data-zh="想聊聊吗？欢迎随时联系。" data-en="Want to chat? Feel free to reach out anytime.">想聊聊吗？欢迎随时联系。</p>
           <div class="contact-buttons">
-            <button class="btn" type="button" data-copy-email="2478920603@qq.com">复制 QQ 邮箱</button>
-            <button class="btn" type="button" data-copy-email="uwvwko@gmail.com">复制 Gmail</button>
+            <button class="btn" type="button" data-copy-email="2478920603@qq.com" data-zh="复制 QQ 邮箱" data-en="Copy QQ Email">复制 QQ 邮箱</button>
+            <button class="btn" type="button" data-copy-email="uwvwko@gmail.com" data-zh="复制 Gmail" data-en="Copy Gmail">复制 Gmail</button>
             <a class="btn" href="https://github.com/uwvwko-zzz" target="_blank" rel="noopener">GitHub</a>
-            <a class="btn" href="https://space.bilibili.com/3546873319131594?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">B站</a>
+            <a class="btn" href="https://space.bilibili.com/3546873319131594?spm_id_from=333.1007.0.0" target="_blank" rel="noopener" data-zh="B站" data-en="Bilibili">B站</a>
            
           </div>
           <p class="email-copy-status" role="status"></p>
@@ -254,6 +257,7 @@
     </main>
   </div>
 
+  <script src="./assets/i18n.js"></script>
   <script src="./assets/app.js?v=portfolio"></script>
 </body>
 </html>

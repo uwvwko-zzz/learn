@@ -119,6 +119,23 @@ a { color: inherit; text-decoration: none; }
 }
 .theme-switch:hover { background: var(--accent-soft); color: var(--accent); }
 .theme-switch svg { width: 17px; height: 17px; fill: currentColor; }
+.lang-switch {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  transition: background .15s, color .15s;
+}
+.lang-switch:hover { background: var(--accent-soft); color: var(--accent); }
 
 /* ============ 首页首屏 ============ */
 .container { max-width: 1230px; margin: 0 auto; padding: 0 32px 80px; }
@@ -175,6 +192,7 @@ a { color: inherit; text-decoration: none; }
   .site-nav { gap: 10px; }
   .site-nav a { font-size: .82rem; }
   .theme-switch { width: 30px; height: 30px; }
+  .lang-switch { min-width: 30px; height: 30px; font-size: 11px; padding: 0 6px; }
   .container { padding-inline: 16px; }
   .portfolio section { margin-bottom: 56px; scroll-margin-top: 76px; }
   .hero { padding-top: 34px; }

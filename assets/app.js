@@ -116,6 +116,9 @@ document.querySelectorAll("[data-copy-email]").forEach((button) => {
     const email = button.dataset.copyEmail;
     status.textContent = "";
     const copied = await copyEmail(email, button);
-    status.textContent = copied ? `已复制：${email}` : `请手动复制：${email}`;
+    const en = window.__siteLang?.() === "en";
+    status.textContent = copied
+      ? (en ? `Copied: ${email}` : `已复制：${email}`)
+      : (en ? `Please copy manually: ${email}` : `请手动复制：${email}`);
   });
 });

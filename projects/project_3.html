@@ -3,20 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>宇树go2/go2w开源项目 · uwvwko</title>
+  <title>Unitree Go2 / Go2W Open Source · uwvwko</title>
   <link rel="stylesheet" href="../assets/style.css?v=indigo-teal" />
   <link rel="stylesheet" href="./detail.css?v=indigo-teal" />
 </head>
 <body>
   <div id="progress"></div>
   <main class="detail-wrap">
-    <a href="../index.html#projects" class="back-link">← 返回项目列表</a>
+    <div class="detail-topbar">
+      <a href="../index.html#projects" class="back-link" data-zh="← 返回项目列表" data-en="← Back to Projects">← 返回项目列表</a>
+      <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch language" title="中 / EN"><span data-lang-label>EN</span></button>
+    </div>
 
     <header class="detail-header">
-      <h1 class="detail-title">宇树 go2 / go2w 开源项目</h1>
-      <p class="detail-date">2026.8 — 至今</p>
-      <p class="detail-lead">go2 后空翻全栈开源，包含仿真、训练、部署等完整流程；go2w-supermimic 项目，包含盲狗和深度图版本。</p>
-      <div class="tags"><span>GitHub 开源</span><span>Isaac Gym</span><span>sim2real</span></div>
+      <h1 class="detail-title" data-zh="宇树 go2 / go2w 开源项目" data-en="Unitree Go2 / Go2W Open Source">宇树 go2 / go2w 开源项目</h1>
+      <p class="detail-date" data-zh="2026.8 — 至今" data-en="2026.8 — Present">2026.8 — 至今</p>
+      <p class="detail-lead" data-zh="go2 后空翻全栈开源，包含仿真、训练、部署等完整流程；go2w-supermimic 项目，包含盲狗和深度图版本。" data-en="Full-stack open source for Go2 backflips (simulation, training, deployment); go2w-supermimic includes blind-dog and depth-image versions.">go2 后空翻全栈开源，包含仿真、训练、部署等完整流程；go2w-supermimic 项目，包含盲狗和深度图版本。</p>
+      <div class="tags"><span data-zh="GitHub 开源" data-en="Open Source">GitHub 开源</span><span>Isaac Gym</span><span>sim2real</span></div>
     </header>
 
     <article class="detail-body">
@@ -24,28 +27,28 @@
         <!-- ============ 项目 1：go2 后空翻 ============ -->
         <div class="intern-item">
           <div class="intern-head">
-            <h3>go2 后空翻</h3>
-            <span class="status-badge delivered">开源</span>
+            <h3 data-zh="go2 后空翻" data-en="Go2 Backflip">go2 后空翻</h3>
+            <span class="status-badge delivered" data-zh="开源" data-en="Open Source">开源</span>
           </div>
 
-          <h4>演示视频</h4>
+          <h4 data-zh="演示视频" data-en="Demo Videos">演示视频</h4>
           <video class="intern-video" src="../assets/backflip.mp4" controls preload="metadata" playsinline></video>
-          <p class="intern-caption">后空翻</p>
+          <p class="intern-caption" data-zh="后空翻" data-en="Backflip">后空翻</p>
 
-          <h4>项目背景</h4>
-          <p>把 Genesis 中的后空翻任务移植到 Isaac Gym，在 Go2 真机上实现一次触发后连续完成起跳、翻转、落地和站稳。起跳时关节转速快速上升，电机可用力矩随转速下降，因此训练和真机控制都使用同一套 Go2HV 力矩–转速曲线。</p>
+          <h4 data-zh="项目背景" data-en="Background">项目背景</h4>
+          <p data-zh="把 Genesis 中的后空翻任务移植到 Isaac Gym，在 Go2 真机上实现一次触发后连续完成起跳、翻转、落地和站稳。起跳时关节转速快速上升，电机可用力矩随转速下降，因此训练和真机控制都使用同一套 Go2HV 力矩–转速曲线。" data-en="Ported the backflip task from Genesis to Isaac Gym, enabling a single trigger to complete takeoff, flip, landing and standing on the real Go2. Joint speed rises rapidly at takeoff while available torque drops with speed, so both training and real control use the same Go2HV torque–speed curve.">把 Genesis 中的后空翻任务移植到 Isaac Gym，在 Go2 真机上实现一次触发后连续完成起跳、翻转、落地和站稳。起跳时关节转速快速上升，电机可用力矩随转速下降，因此训练和真机控制都使用同一套 Go2HV 力矩–转速曲线。</p>
 
-          <h4>方法</h4>
+          <h4 data-zh="方法" data-en="Method">方法</h4>
           <ul>
-            <li><strong>相位引导与落地恢复。</strong> 用两秒相位信号给策略提供起跳和翻转的时序，奖励完整翻转、减小落地冲击和恢复站姿。相位结束后，策略根据实际落地姿态继续控制，直到重新站稳。训练用非对称 PPO，Actor 使用 60 维可部署观测，Critic 额外读取仿真状态和动力学参数。</li>
-            <li><strong>对齐仿真与实机接口。</strong> 将 Actor 导出为 ONNX，在 MuJoCo 复核关节顺序、观测与动作缩放、相位推进，再将同一策略接入 Unitree SDK2。</li>
+            <li data-zh="<strong>相位引导与落地恢复。</strong> 用两秒相位信号给策略提供起跳和翻转的时序，奖励完整翻转、减小落地冲击和恢复站姿。相位结束后，策略根据实际落地姿态继续控制，直到重新站稳。训练用非对称 PPO，Actor 使用 60 维可部署观测，Critic 额外读取仿真状态和动力学参数。" data-en="<strong>Phase guidance &amp; landing recovery.</strong> A 2-second phase signal provides takeoff/flip timing; rewards encourage full rotation, low landing impact and stable recovery. After the phase ends, the policy keeps controlling based on actual landing pose until stable. Trained with asymmetric PPO: Actor uses 60-dim deployable observations, Critic additionally reads sim state and dynamics."><strong>相位引导与落地恢复。</strong> 用两秒相位信号给策略提供起跳和翻转的时序，奖励完整翻转、减小落地冲击和恢复站姿。相位结束后，策略根据实际落地姿态继续控制，直到重新站稳。训练用非对称 PPO，Actor 使用 60 维可部署观测，Critic 额外读取仿真状态和动力学参数。</li>
+            <li data-zh="<strong>对齐仿真与实机接口。</strong> 将 Actor 导出为 ONNX，在 MuJoCo 复核关节顺序、观测与动作缩放、相位推进，再将同一策略接入 Unitree SDK2。" data-en="<strong>Sim-real interface alignment.</strong> Exported the Actor to ONNX, verified joint order, observation/action scaling and phase progression in MuJoCo, then integrated the same policy into Unitree SDK2."><strong>对齐仿真与实机接口。</strong> 将 Actor 导出为 ONNX，在 MuJoCo 复核关节顺序、观测与动作缩放、相位推进，再将同一策略接入 Unitree SDK2。</li>
           </ul>
 
-          <h4>Sim-to-Real 控制框架</h4>
-          <p><strong>电脑端算力矩，通过 DDS 直接下发给电机。</strong> ONNX 策略以 50 Hz 输出 12 个关节的位置目标。电脑端独立的 500 Hz 控制线程读取最新关节位置和速度，计算 PD 力矩 <code>τ = Kp × (q目标 − q实测) − Kd × dq实测</code>，再按 Go2HV 力矩–转速曲线动态限幅。策略接管后，发送给电机的 <code>Kp</code> 和 <code>Kd</code> 均设为零，最终力矩通过 <code>LowCmd.motor_cmd[].tau</code> 下发。</p>
+          <h4 data-zh="Sim-to-Real 控制框架" data-en="Sim-to-Real Control Framework">Sim-to-Real 控制框架</h4>
+          <p data-zh="<strong>电脑端算力矩，通过 DDS 直接下发给电机。</strong> ONNX 策略以 50 Hz 输出 12 个关节的位置目标。电脑端独立的 500 Hz 控制线程读取最新关节位置和速度，计算 PD 力矩 <code>τ = Kp × (q目标 − q实测) − Kd × dq实测</code>，再按 Go2HV 力矩–转速曲线动态限幅。策略接管后，发送给电机的 <code>Kp</code> 和 <code>Kd</code> 均设为零，最终力矩通过 <code>LowCmd.motor_cmd[].tau</code> 下发。" data-en="<strong>Onboard PC computes torque, sent directly to motors via DDS.</strong> The ONNX policy outputs 12 joint position targets at 50 Hz. A separate 500 Hz control thread on the PC reads the latest joint positions/velocities, computes PD torque <code>τ = Kp × (q_target − q_actual) − Kd × dq_actual</code>, then dynamically clips it by the Go2HV torque–speed curve. Once the policy takes over, motor <code>Kp</code> and <code>Kd</code> are set to zero and final torque is sent via <code>LowCmd.motor_cmd[].tau</code>."><strong>电脑端算力矩，通过 DDS 直接下发给电机。</strong> ONNX 策略以 50 Hz 输出 12 个关节的位置目标。电脑端独立的 500 Hz 控制线程读取最新关节位置和速度，计算 PD 力矩 <code>τ = Kp × (q目标 − q实测) − Kd × dq实测</code>，再按 Go2HV 力矩–转速曲线动态限幅。策略接管后，发送给电机的 <code>Kp</code> 和 <code>Kd</code> 均设为零，最终力矩通过 <code>LowCmd.motor_cmd[].tau</code> 下发。</p>
 
-          <h4>结果</h4>
-          <p>经过不同地形的多次测试，空翻成功率达到100%，且和复现过改项目的人交流过，复现效果良好</p>
+          <h4 data-zh="结果" data-en="Results">结果</h4>
+          <p data-zh="经过不同地形的多次测试，空翻成功率达到100%，且和复现过改项目的人交流过，复现效果良好" data-en="After multiple tests on different terrains, the backflip success rate reached 100%; discussed with others who reproduced the project and got good results.">经过不同地形的多次测试，空翻成功率达到100%，且和复现过改项目的人交流过，复现效果良好</p>
 
           <div class="detail-links">
             <a class="btn btn-primary" href="https://github.com/uwvwko-zzz/uw-backflip" target="_blank" rel="noopener">GitHub · uw-backflip</a>
@@ -56,36 +59,36 @@
         <div class="intern-item">
           <div class="intern-head">
             <h3>go2w-supermimic</h3>
-            <span class="status-badge delivered">开源</span>
+            <span class="status-badge delivered" data-zh="开源" data-en="Open Source">开源</span>
           </div>
 
-          <h4>演示视频</h4>
+          <h4 data-zh="演示视频" data-en="Demo Videos">演示视频</h4>
           <div class="video-links">
             <a href="https://www.bilibili.com/video/BV1SjxE6eE6c/?vd_source=fa922bf398c70c4c93e1684d0fe8ad7b" target="_blank" rel="noopener">
               <span class="video-link-icon">▶</span>
-              <span class="video-link-text"><strong>盲狗</strong><small>B 站视频</small></span>
+              <span class="video-link-text"><strong data-zh="盲狗" data-en="Blind Dog">盲狗</strong><small data-zh="B 站视频" data-en="Bilibili Video">B 站视频</small></span>
             </a>
             <a href="https://www.bilibili.com/video/BV1Bi1kzmEr2/?vd_source=fa922bf398c70c4c93e1684d0fe8ad7b" target="_blank" rel="noopener">
               <span class="video-link-icon">▶</span>
-              <span class="video-link-text"><strong>深度图</strong><small>B 站视频</small></span>
+              <span class="video-link-text"><strong data-zh="深度图" data-en="Depth Image">深度图</strong><small data-zh="B 站视频" data-en="Bilibili Video">B 站视频</small></span>
             </a>
           </div>
 
-          <h4>项目背景</h4>
-          <p>在 Go2W 上训练统一的腿轮速度控制策略。盲狗版的目标是只凭本体反馈上下台阶，深度图版则加入前视相机，让策略在轮子碰到台阶立面前就获得障碍物的距离和形状信息。</p>
+          <h4 data-zh="项目背景" data-en="Background">项目背景</h4>
+          <p data-zh="在 Go2W 上训练统一的腿轮速度控制策略。盲狗版的目标是只凭本体反馈上下台阶，深度图版则加入前视相机，让策略在轮子碰到台阶立面前就获得障碍物的距离和形状信息。" data-en="Trained a unified leg-wheel velocity control policy on Go2W. The blind-dog version climbs stairs using only proprioception; the depth-image version adds a forward camera so the policy sees obstacle distance and shape before the wheels hit the riser.">在 Go2W 上训练统一的腿轮速度控制策略。盲狗版的目标是只凭本体反馈上下台阶，深度图版则加入前视相机，让策略在轮子碰到台阶立面前就获得障碍物的距离和形状信息。</p>
 
-          <h4>方法 · 世界模型训练</h4>
-          <p>在 mjlab 和 MuJoCo Warp 中采集连续轨迹，训练世界模型根据当前状态、动作和局部地形，预测下一步的机器人状态、机身位姿变化和轮地接触。训练策略时，用世界模型连续预测动作的后果，再根据速度跟踪、姿态和碰撞等奖励更新 Actor。两个版本都输出 12 个腿部关节的位置控制量和 4 个车轮的转速控制量。</p>
+          <h4 data-zh="方法 · 世界模型训练" data-en="Method · World Model Training">方法 · 世界模型训练</h4>
+          <p data-zh="在 mjlab 和 MuJoCo Warp 中采集连续轨迹，训练世界模型根据当前状态、动作和局部地形，预测下一步的机器人状态、机身位姿变化和轮地接触。训练策略时，用世界模型连续预测动作的后果，再根据速度跟踪、姿态和碰撞等奖励更新 Actor。两个版本都输出 12 个腿部关节的位置控制量和 4 个车轮的转速控制量。" data-en="Collected continuous trajectories in mjlab and MuJoCo Warp to train a world model predicting next-step robot state, body pose change and wheel-ground contact from current state, action and local terrain. During training, the world model predicts action consequences and the Actor is updated by rewards for velocity tracking, posture and collision. Both versions output 12 leg-joint position targets and 4 wheel speed targets.">在 mjlab 和 MuJoCo Warp 中采集连续轨迹，训练世界模型根据当前状态、动作和局部地形，预测下一步的机器人状态、机身位姿变化和轮地接触。训练策略时，用世界模型连续预测动作的后果，再根据速度跟踪、姿态和碰撞等奖励更新 Actor。两个版本都输出 12 个腿部关节的位置控制量和 4 个车轮的转速控制量。</p>
 
-          <h4>盲狗版 · 从本体反馈判断地形变化</h4>
-          <p>Actor 使用最近 5 帧的机身角速度、投影重力、腿部关节位置与速度、上一拍动作和速度指令。地形高度扫描与实测轮速供训练时的世界模型使用。运行时，策略根据连续几拍的机身与关节反馈协调抬腿和驱动，上下台阶时仍使用同一套速度指令接口。</p>
+          <h4 data-zh="盲狗版 · 从本体反馈判断地形变化" data-en="Blind-dog · Terrain Sensing from Proprioception">盲狗版 · 从本体反馈判断地形变化</h4>
+          <p data-zh="Actor 使用最近 5 帧的机身角速度、投影重力、腿部关节位置与速度、上一拍动作和速度指令。地形高度扫描与实测轮速供训练时的世界模型使用。运行时，策略根据连续几拍的机身与关节反馈协调抬腿和驱动，上下台阶时仍使用同一套速度指令接口。" data-en="The Actor uses the last 5 frames of body angular velocity, projected gravity, leg joint positions/velocities, previous action and velocity command. Terrain height scans and measured wheel speeds are used by the world model during training. At runtime, the policy coordinates leg lifting and driving from consecutive feedback, using the same velocity-command interface on stairs.">Actor 使用最近 5 帧的机身角速度、投影重力、腿部关节位置与速度、上一拍动作和速度指令。地形高度扫描与实测轮速供训练时的世界模型使用。运行时，策略根据连续几拍的机身与关节反馈协调抬腿和驱动，上下台阶时仍使用同一套速度指令接口。</p>
 
-          <h4>深度图版 · 用预测位姿重新渲染相机画面</h4>
-          <p>在本体历史之外加入 32 × 18 的深度图，经卷积网络提取 64 维视觉特征，再与本体观测一起输入 Actor。在想象轨迹中，每预测一步机身位姿，就用该位姿和场景几何重新渲染深度图，让下一步策略看到机器人移动后的视角。</p>
-          <p>高台先单独做逐级训练，再与平地、楼梯、斜坡和碎石混合训练。混合阶段保留一份冻结的视觉策略，在非上高台样本上提供动作参照，减少提高上高台能力时对原有地形表现的影响。</p>
+          <h4 data-zh="深度图版 · 用预测位姿重新渲染相机画面" data-en="Depth-image · Re-rendering Camera View from Predicted Pose">深度图版 · 用预测位姿重新渲染相机画面</h4>
+          <p data-zh="在本体历史之外加入 32 × 18 的深度图，经卷积网络提取 64 维视觉特征，再与本体观测一起输入 Actor。在想象轨迹中，每预测一步机身位姿，就用该位姿和场景几何重新渲染深度图，让下一步策略看到机器人移动后的视角。" data-en="Added a 32 × 18 depth image alongside proprioceptive history, extracted 64-dim visual features via a CNN and fed them with proprioception into the Actor. In imagined rollouts, each predicted body pose is used with scene geometry to re-render the depth image so the next step sees the view after movement.">在本体历史之外加入 32 × 18 的深度图，经卷积网络提取 64 维视觉特征，再与本体观测一起输入 Actor。在想象轨迹中，每预测一步机身位姿，就用该位姿和场景几何重新渲染深度图，让下一步策略看到机器人移动后的视角。</p>
+          <p data-zh="高台先单独做逐级训练，再与平地、楼梯、斜坡和碎石混合训练。混合阶段保留一份冻结的视觉策略，在非上高台样本上提供动作参照，减少提高上高台能力时对原有地形表现的影响。" data-en="Trained platform climbing level-by-level first, then mixed with flat ground, stairs, slopes and gravel. During mixed training, a frozen vision policy provides action references on non-platform samples to reduce regression on existing terrain.">高台先单独做逐级训练，再与平地、楼梯、斜坡和碎石混合训练。混合阶段保留一份冻结的视觉策略，在非上高台样本上提供动作参照，减少提高上高台能力时对原有地形表现的影响。</p>
 
-          <h4>结果</h4>
-          <p>仿真演示中，盲狗版完成 20 cm 台阶上下行和复杂地形行走。深度图版展示了 25 cm 台阶、50 cm 高台和 20° 斜坡。</p>
+          <h4 data-zh="结果" data-en="Results">结果</h4>
+          <p data-zh="仿真演示中，盲狗版完成 20 cm 台阶上下行和复杂地形行走。深度图版展示了 25 cm 台阶、50 cm 高台和 20° 斜坡。" data-en="In simulation demos, the blind-dog version completes 20 cm stair ascent/descent and complex terrain walking; the depth-image version demonstrates 25 cm stairs, 50 cm platforms and 20° slopes.">仿真演示中，盲狗版完成 20 cm 台阶上下行和复杂地形行走。深度图版展示了 25 cm 台阶、50 cm 高台和 20° 斜坡。</p>
 
           <div class="detail-links">
             <a class="btn btn-primary" href="https://github.com/uwvwko-zzz/go2w-supermimic" target="_blank" rel="noopener">GitHub · go2w-supermimic</a>
@@ -94,8 +97,9 @@
       </div>
     </article>
 
-    <footer class="detail-footer">© 2026 uwvwko · 返回 <a href="../index.html">首页</a></footer>
+    <footer class="detail-footer">© 2026 uwvwko · <span data-zh="返回" data-en="Back to">返回</span> <a href="../index.html" data-zh="首页" data-en="Home">首页</a></footer>
   </main>
+  <script src="../assets/i18n.js"></script>
   <script src="../assets/app.js"></script>
 </body>
 </html>

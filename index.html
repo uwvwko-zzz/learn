@@ -5,92 +5,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>uwvwko · 个人主页</title>
   <meta name="description" content="四足机器人强化学习、仿真与 sim-to-real 的个人主页与作品集。" />
-  <link rel="stylesheet" href="./assets/style.css?v=email-copy-2" />
+  <link rel="stylesheet" href="./assets/style.css?v=portfolio-2" />
 </head>
 <body>
-  <div class="page">
+  <div class="page portfolio">
     <!-- 顶部进度条 -->
     <div id="progress" aria-hidden="true"></div>
 
-    <!-- 浮动 Dock 导航：桌面端固定在顶部，移动端固定在底部 -->
-    <nav class="dock" id="dock" aria-label="主导航">
-      <a href="#home" class="dock-item active" data-tip="首页" aria-label="首页">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
-      </a>
-      <a href="#news" class="dock-item" data-tip="动态" aria-label="动态">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4zm0 5h16v2H4zm0 5h10v2H4zm12 0h4v2h-4z"/></svg>
-      </a>
-      <a href="#projects" class="dock-item" data-tip="项目" aria-label="项目">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v11H4zm0 0V4h6l2 2"/></svg>
-      </a>
-      <a href="./notes/" class="dock-item" data-tip="笔记" aria-label="笔记站" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zm2 5h9v2H7zm0 4h9v2H7zm0 4h6v2H7z"/></svg>
-      </a>
-      <a href="#contact" class="dock-item" data-tip="联系" aria-label="联系">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
-      </a>
-      <span class="dock-sep" aria-hidden="true"></span>
-      <button type="button" class="dock-item" id="theme-toggle" data-tip="主题" aria-label="切换主题">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.4-.03-.8-.08-1.2A7 7 0 0 1 12 3z"/></svg>
-      </button>
-    </nav>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="wordmark" href="#home">uwvwko</a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="#projects">项目</a>
+          <a href="#timeline">经历</a>
+          <a href="./notes/">笔记</a>
+          <a href="#contact">联系</a>
+          <button type="button" class="theme-switch" id="theme-toggle" aria-label="切换深色或浅色主题">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.4-.03-.8-.08-1.2A7 7 0 0 1 12 3z"/></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
 
     <main class="container">
-      <!-- Hero -->
-      <section id="home" class="hero reveal">
+      <section id="home" class="hero">
         <div class="hero-text">
-          <h1 class="hero-name">uwvwko</h1>
-          <p class="hero-subtitle">四足机器人 · 强化学习 · 仿真</p>
-        </div>
-        <div class="avatar-wrap">
-          <div class="avatar" role="img" aria-label="头像">
-            <img src="./assets/avatar.jpg" alt="头像" />
+          <div class="hero-identity">
+            <img src="./assets/avatar.jpg" alt="" width="42" height="42" />
+            <span>uwvwko</span>
+          </div>
+          <h1 class="hero-name">四足机器人<br />强化学习与运控<span>。</span></h1>
+          <p class="hero-subtitle">专注轮足机器人的运动策略，从并行仿真训练到真机部署。</p>
+          <a class="hero-link" href="#projects">查看项目 <span aria-hidden="true">↓</span></a>
+          <div id="social">
+          <div class="social-row">
+            <a class="social-chip" href="https://github.com/uwvwko-zzz" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+              GitHub
+            </a>
+            <a class="social-chip" href="https://space.bilibili.com/3546873319131594?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 8.1 20 6.3a1 1 0 0 0-1.4-1.4l-1.9 1.9H7.3L5.4 4.9A1 1 0 0 0 4 6.3l1.8 1.8A4 4 0 0 0 4 11v6a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-6a4 4 0 0 0-1.8-2.9zM8 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm8 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+              B站
+            </a>
+            <button class="social-chip" type="button" data-copy-email="2478920603@qq.com" aria-label="复制 QQ 邮箱">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
+              QQ 邮箱
+            </button>
+            <button class="social-chip" type="button" data-copy-email="uwvwko@gmail.com" aria-label="复制 Gmail">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
+              Gmail
+            </button>
+          </div>
+          <p class="email-copy-status" role="status"></p>
           </div>
         </div>
+        <figure class="hero-demo">
+          <video id="hero-video" src="./assets/dog27-side-flip.mp4" poster="./assets/dog27-side-flip-poster.webp" controls muted playsinline preload="none" aria-label="Dog27 侧空翻仿真"></video>
+          <figcaption>
+            <span>Dog27 · 侧空翻仿真</span>
+            <a href="./projects/project_4.html">项目详情 ↗</a>
+          </figcaption>
+        </figure>
       </section>
 
-      <!-- 社交 / 快速链接 -->
-      <section id="social" class="reveal">
-        <div class="social-row">
-          <a class="social-chip" href="https://github.com/uwvwko-zzz" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
-            GitHub
-          </a>
-          <a class="social-chip" href="https://space.bilibili.com/3546873319131594?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 8.1 20 6.3a1 1 0 0 0-1.4-1.4l-1.9 1.9H7.3L5.4 4.9A1 1 0 0 0 4 6.3l1.8 1.8A4 4 0 0 0 4 11v6a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-6a4 4 0 0 0-1.8-2.9zM8 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm8 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
-            B站
-          </a>       
-          <button class="social-chip" type="button" data-copy-email="2478920603@qq.com" aria-label="复制 QQ 邮箱">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
-            QQ 邮箱
-          </button>
-          <button class="social-chip" type="button" data-copy-email="uwvwko@gmail.com" aria-label="复制 Gmail">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
-            Gmail
-          </button>
-        </div>
-        <p class="email-copy-status" role="status"></p>
-      </section>
-
-      <!-- 关于我 -->
-      <section id="about" class="reveal">
-        <h2 class="section-title">关于我</h2>
-        <div class="prose">
-          <p>你好，我是 uwvwko ，大三在校，专注于<strong>机器人强化学习</strong><strong>及开发。</p>
-          <p>热衷于钻研机器人技术，作为学校机器人战队的视觉组组长，负责机器人的视觉识别，雷达导航和强化运控。</p>
-        </div>
-      </section>
-
-    
       <!-- 精选项目 -->
       <section id="projects" class="reveal">
         <div class="section-head-center">
-          <h2 class="section-big">个人项目</h2>
+          <h2 class="section-big">项目作品</h2>
         </div>
 
         <div class="project-list">
           <!-- 项目卡片 4 -->
-          <article class="project-card">
+          <article class="project-card project-featured">
             <a class="project-card-link" href="./projects/project_4.html" aria-label="查看详情：自研轮式四足机器人训练框架"></a>
             <div class="project-thumb">
               <img src="./assets/proj-dog27.png" alt="Dog27 轮足机器人项目封面" />
@@ -98,7 +84,7 @@
             <div class="project-info">
               <h3 class="project-title">自研轮式四足机器人训练框架</h3>
               <p class="project-date">2026.11-至今</p>
-              <p class="project-desc">基于 MJLab 自研的 Dog27 轮足机器人强化学习框架。已实现的动作包括楼梯、斜坡与粗糙路面通行、深度视觉踩桩、跨越 80 cm 沟壑、登上 100 cm 高台、无视觉盲爬100cm、跌倒自恢复、双后轮支撑、侧滚、侧空翻、招手和立定跳跃100cm。<br>框架还实现了窄轮距登阶、独木桥、越高墙、站立与低趴切换、三轮支撑挥腿、跑跳的训练任务，支持 ONNX 导出，以及在 27RC 仿真赛道上保留机器人状态并切换策略。</p>
+              <p class="project-desc">基于 MJLab 的自研轮足控制框架。覆盖通用地形、视觉踩桩、跨沟、盲爬、跳跃与跌倒恢复，并支持在 27RC 仿真赛道切换 ONNX 策略。</p>
               <span class="project-more">查看详情 →</span>
             </div>
           </article>
@@ -112,7 +98,7 @@
             <div class="project-info">
               <h3 class="project-title">宇树go2/go2w开源项目</h3>
               <p class="project-date">2026.8-至今</p>
-              <p class="project-desc">go2后空翻全栈开源，包含仿真、训练、部署等完整流程，go2w-supermimic 项目，包含盲狗和深度图版本</p>
+              <p class="project-desc">Go2 后空翻的 Isaac Gym 训练与真机直力矩部署，以及 Go2W 的世界模型训练、盲走和深度视觉过障。</p>
               <div class="project-repo-links">
                 <a href="https://github.com/uwvwko-zzz/uw-backflip" target="_blank" rel="noopener">go2后空翻：uw-backflip ↗</a>
                 <a href="https://github.com/uwvwko-zzz/go2w-supermimic" target="_blank" rel="noopener">go2w-supermimic ↗</a>
@@ -130,7 +116,7 @@
             <div class="project-info">
               <h3 class="project-title">四川省一千帧人工智能科技有限责任公司实习项目合集</h3>
               <p class="project-date">2026.8-2026.11</p>
-              <p class="project-desc">负责公司机器人的rl训练与部署，算法复现，独立交付3个机器人项目（训练，部署，售后全流程）及多种仿真训练任务。</p>
+              <p class="project-desc">完成轮足跑跳、急转和同侧两轮支撑的专项训练，以及 12 自由度串联四足上下台阶的实机联调。</p>
               
               <span class="project-more">查看详情 →</span>
             </div>
@@ -145,7 +131,7 @@
             <div class="project-info">
               <h3 class="project-title">25届ROBOCON全国大学生机器人大赛-四足机器人</h3>
               <p class="project-date">2025.12-2026.6</p>
-              <p class="project-desc">基于 Isaac Gym 仿真环境，迁移 HIMLoco 到自研机器狗：纯本体感知（46维单帧观测x6历史），实现 0.25cm ~ 0.35cm 的高度变换以及 20cm 的越障功能。isaacgym 训练 -> mujoco sim2sim 验证 -> 自研 sim2real 部署框架全流程可复现。</p>
+              <p class="project-desc">将 HIMLoco 迁移到自研四足平台，实现纯本体感知的姿态调节和 20 cm 越障，覆盖 Isaac Gym、MuJoCo 和实机部署。</p>
               <div class="project-repo-links">
                 <a href="https://github.com/uwvwko-zzz/uw-himloco" target="_blank" rel="noopener">训练框架：uw-himloco ↗</a>
                 <a href="https://github.com/uwvwko-zzz/himdog" target="_blank" rel="noopener">部署框架：himdog ↗</a>
@@ -154,6 +140,15 @@
             </div>
           </article>
 </div>
+      </section>
+
+      <!-- 关于我 -->
+      <section id="about" class="reveal">
+        <h2 class="section-title">关于我</h2>
+        <div class="prose">
+          <p>你好，我是 uwvwko ，大三在校，专注于<strong>机器人强化学习</strong><strong>及开发。</p>
+          <p>热衷于钻研机器人技术，作为学校机器人战队的视觉组组长，负责机器人的视觉识别，雷达导航和强化运控。</p>
+        </div>
       </section>
 
       <!-- 时间轴 / 大事件 -->
@@ -259,6 +254,6 @@
     </main>
   </div>
 
-  <script src="./assets/app.js?v=email-copy-2"></script>
+  <script src="./assets/app.js?v=portfolio"></script>
 </body>
 </html>

@@ -48,23 +48,39 @@
 })();
 
 // ============ 导航高亮当前区块 ============
-(function () {
-  const items = document.querySelectorAll('.dock-item[href^="#"]');
-  const sections = [...items].map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-  if (!("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        items.forEach((a) => a.classList.remove("active"));
-        const active = [...items].find((a) => a.getAttribute("href") === "#" + e.target.id);
-        active?.classList.add("active");
-      });
-    },
-    { rootMargin: "-40% 0px -55% 0px" }
-  );
-  sections.forEach((s) => io.observe(s));
-})();
+const navigation = [...document.querySelectorAll('.site-nav a[href^="#"]')];
+if (navigation.length) {
+  const sections = navigation.map((link) => document.getElementById(link.hash.slice(1)));
+  const header = document.querySelector(".site-header");
+
+  function updateNavigation() {
+    const cutoff = header.offsetHeight + 40;
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = atBottom ? sections.length - 1 : sections.findLastIndex(
+      (section) => section.getBoundingClientRect().top <= cutoff
+    );
+    navigation.forEach((link, index) => {
+      if (index === current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  window.addEventListener("scroll", updateNavigation, { passive: true });
+  window.addEventListener("resize", updateNavigation);
+  updateNavigation();
+}
+
+// ============ 首屏演示预览 ============
+const heroVideo = document.getElementById("hero-video");
+if (heroVideo && "IntersectionObserver" in window &&
+    window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const preview = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < 0.6) return;
+    preview.disconnect();
+    heroVideo.play().catch(() => {});
+  }, { threshold: 0.6 });
+  preview.observe(heroVideo);
+}
 
 // ============ 复制邮箱 ============
 async function copyEmail(email, button) {

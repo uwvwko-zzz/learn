@@ -303,15 +303,15 @@ section { margin-bottom: 76px; scroll-margin-top: 90px; }
 .timeline::before {
   content: "";
   position: absolute;
-  left: 84px; top: 6px; bottom: 6px;
+  left: 146px; top: 6px; bottom: 6px;   /* 竖线对齐圆球中心 */
   width: 2px;
   background: var(--border);
 }
 .timeline-item {
   position: relative;
   display: grid;
-  grid-template-columns: 64px 40px 1fr;
-  gap: 16px;
+  grid-template-columns: 100px 32px 1fr;
+  gap: 30px;                             /* 拉大间距，让日期远离圆球 */
   align-items: start;
   padding-bottom: 30px;
 }
@@ -322,16 +322,17 @@ section { margin-bottom: 76px; scroll-margin-top: 90px; }
   font-size: 13px;
   font-weight: 600;
   padding-top: 10px;
+  padding-right: 12px;                   /* 日期整体往左平移，远离圆球 */
   white-space: nowrap;
 }
 .timeline-node {
   position: relative;
   z-index: 1;
-  width: 40px; height: 40px;
-  border: 1px solid var(--border);
+  width: 24px; height: 24px;             /* 缩小圆球，避免盖住日期/文字 */
+  margin-top: 12px;                      /* 与日期首行对齐 */
+  border: 2px solid var(--accent, var(--fg-muted));
   border-radius: 50%;
   display: grid; place-items: center;
-  font-size: 18px;
   background: var(--bg);
 }
 .timeline-body { padding-top: 2px; }
@@ -340,10 +341,10 @@ section { margin-bottom: 76px; scroll-margin-top: 90px; }
 .timeline-desc { color: var(--fg-muted); font-size: 14px; margin: 0; }
 
 @media (max-width: 640px) {
-  .timeline::before { left: 19px; }
-  .timeline-item { grid-template-columns: 40px 1fr; gap: 12px; }
+  .timeline::before { left: 11px; }
+  .timeline-item { grid-template-columns: 24px 1fr; gap: 12px; }
   .timeline-date { grid-column: 2; text-align: left; padding-top: 0; }
-  .timeline-node { grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; }
+  .timeline-node { grid-column: 1; grid-row: 1 / span 2; width: 24px; height: 24px; margin-top: 2px; }
   .timeline-body { grid-column: 2; }
 }
 

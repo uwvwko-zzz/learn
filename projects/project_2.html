@@ -33,8 +33,23 @@
             <span class="status-badge delivered">已 real 交付</span>
           </div>
 
+          <h4>演示视频</h4>
+          <p class="intern-note">由于保密协议，这里只能放仿真效果，且演示狗为简化碰撞体，该狗电机为智身 p85。</p>
+          <div class="demo-video">
+            <video src="../assets/tpin3_runjump_collision.mp4" controls preload="metadata" playsinline></video>
+            <p class="demo-caption">跑跳</p>
+          </div>
+          <div class="demo-video">
+            <video src="../assets/tpin3_turn_collision.mp4" controls preload="metadata" playsinline></video>
+            <p class="demo-caption">急转</p>
+          </div>
+          <div class="demo-video">
+            <video src="../assets/tpin3_side_collision.mp4" controls preload="metadata" playsinline></video>
+            <p class="demo-caption">侧边</p>
+          </div>
+
           <h4>项目背景</h4>
-          <p>在这里补充项目背景：客户/场景需求、要解决的问题。</p>
+          <p>面向山东某高校定制四足机器人运动控制需求，负责跑跳、急转弯及侧向移动三类特殊运动技能的强化学习训练、策略优化与实机部署，实现机器人多种复杂运动行为的稳定执行，其中该项目电机为智身p85，imu为达妙，上位机为rk3576，16自由度轮足。</p>
 
           <h4>方法</h4>
           <ul>
@@ -43,12 +58,10 @@
           </ul>
 
           <h4>结果</h4>
-          <p>在这里补充最终成果与交付情况。</p>
-
-          <h4>演示视频</h4>
-          <!-- 视频：把文件放进 assets/ 后，取消下面 video 的注释并改 src 即可 -->
-          <!-- <video class="intern-video" src="../assets/xxx.mp4" controls preload="metadata" playsinline></video> -->
-          <p class="intern-caption">视频待补充</p>
+          <p>跑跳：real中速度可达到4m/s，测试可以越过20cm障碍。<br>
+            急转：最高速度2.5m/s的情况下实现2.5rad/s的转向，已接近物理上限。<br>
+            已经交付客户。
+          </p>
         </div>
 
         <!-- ============ 项目 2 ============ -->
@@ -58,32 +71,14 @@
             <span class="status-badge real">已 real</span>
           </div>
 
-          <h4>项目背景</h4>
-          <p>在这里补充项目背景。</p>
-
-          <h4>方法</h4>
-          <ul>
-            <li>在这里补充训练方法、框架设计。</li>
-            <li>在这里补充部署方案。</li>
-          </ul>
-
-          <h4>结果</h4>
-          <p>在这里补充最终成果。</p>
-
           <h4>演示视频</h4>
-          <!-- <video class="intern-video" src="../assets/xxx.mp4" controls preload="metadata" playsinline></video> -->
-          <p class="intern-caption">视频待补充</p>
-        </div>
-
-        <!-- ============ 项目 3 ============ -->
-        <div class="intern-item">
-          <div class="intern-head">
-            <h3>重庆某高校 12 自由度串联狗</h3>
-            <span class="status-badge delivered">已 real 交付</span>
+          <div class="demo-video">
+            <video src="../assets/company_12dof.mp4" controls preload="metadata" playsinline></video>
+            <p class="demo-caption">某公司 12 自由度串联狗</p>
           </div>
 
           <h4>项目背景</h4>
-          <p>在这里补充项目背景。</p>
+          <p>面向某公司自主研发的12自由度串联式四足机器人，基于灵足04关节电机开展上下台阶运动控制与实机调试，实现机器人20cm台阶的上行与下行运动。</p>
 
           <h4>方法</h4>
           <ul>
@@ -92,12 +87,9 @@
           </ul>
 
           <h4>结果</h4>
-          <p>在这里补充最终成果与交付情况。</p>
-
-          <h4>演示视频</h4>
-          <!-- <video class="intern-video" src="../assets/xxx.mp4" controls preload="metadata" playsinline></video> -->
-          <p class="intern-caption">视频待补充</p>
+          <p>已实现上下20cm楼梯，通过多种复杂地形（斜坡，碎石地）该效果为调试记录，电机为灵足04，并为改公司的导航上装提供完整接口及数据手册。</p>
         </div>
+
 
         <!-- ============ 项目 4 ============ -->
         <div class="intern-item">
@@ -106,21 +98,13 @@
             <span class="status-badge sim">仿真</span>
           </div>
 
-          <h4>项目背景</h4>
-          <p>在这里补充项目背景。</p>
-
-          <h4>方法</h4>
-          <ul>
-            <li>在这里补充训练方法、框架设计。</li>
-            <li>在这里补充仿真验证流程。</li>
-          </ul>
-
-          <h4>结果</h4>
-          <p>在这里补充最终结果。</p>
-
           <h4>演示视频</h4>
-          <!-- <video class="intern-video" src="../assets/xxx.mp4" controls preload="metadata" playsinline></video> -->
-          <p class="intern-caption">视频待补充</p>
+          <div class="demo-video">
+            <video src="../assets/humanoid_blind_walk.mp4" controls preload="metadata" playsinline></video>
+            <p class="demo-caption">人形机器人盲走</p>
+          </div>
+
+          
         </div>
       </div>
     </article>

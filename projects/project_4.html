@@ -15,26 +15,63 @@
     <header class="detail-header">
       <h1 class="detail-title">自研轮式四足机器人训练框架</h1>
       <p class="detail-date">2026.11-至今</p>
-      <p class="detail-lead">面向自研轮式四足机器人的强化学习训练框架，涵盖仿真环境、观测与动作空间、奖励设计到 sim2real 部署的完整流程。</p>
+      <p class="detail-lead">基于 MJLab 自研的 Dog27 轮足机器人强化学习框架。已实现的动作包括楼梯、斜坡与粗糙路面通行、深度视觉踩桩、跨越 80 cm 沟壑、登上 100 cm 高台、无视觉盲爬100cm、跌倒自恢复、双后轮支撑、侧滚、侧空翻、招手和立定跳跃100cm。</p>
+      <p class="detail-lead">框架还实现了窄轮距登阶、独木桥、越高墙、站立与低趴切换、三轮支撑挥腿、跑跳的训练任务，支持 ONNX 导出，以及在 27RC 仿真赛道上保留机器人状态并切换策略。</p>
     </header>
 
     <article class="detail-body">
-      <h2>演示视频</h2>
-      <!-- <video class="intern-video" src="../assets/xxx.mp4" controls preload="metadata" playsinline></video> -->
-      <p class="intern-caption">视频待补充</p>
+      <h2>仿真演示</h2>
+      <div class="demo-video">
+        <video src="../assets/dog27-general-terrain.mp4" controls preload="metadata" playsinline aria-label="通用地形行驶"></video>
+        <p class="demo-caption">通用地形 · 同一策略通过楼梯、斜坡和粗糙路面</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/dog27-blind-climb.mp4" controls preload="metadata" playsinline aria-label="盲爬 100 cm 高台"></video>
+        <p class="demo-caption">盲爬 · 仅用本体观测登上 100 cm 高台</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/dog27-jump.mp4" controls preload="metadata" playsinline aria-label="立定向前跳跃"></video>
+        <p class="demo-caption">立定跳跃 · 目标机身高度 1.00 m、距离 1.20 m</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/dog27-vision-stones.mp4" controls preload="metadata" playsinline aria-label="视觉踩桩"></video>
+        <p class="demo-caption">视觉踩桩 · 深度图与策略回放</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/dog27-gap-80cm.mp4" controls preload="metadata" playsinline aria-label="跨越 80 cm 沟壑"></video>
+        <p class="demo-caption">跨越 80 cm 沟壑</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/dog27-platform-100cm.mp4" controls preload="metadata" playsinline aria-label="登上 100 cm 高台"></video>
+        <p class="demo-caption">登上 100 cm 高台</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/dog27-recovery.mp4" controls preload="metadata" playsinline aria-label="平地跌倒自恢复"></video>
+        <p class="demo-caption">跌倒自恢复 · 平地</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/dog27-biped.mp4" controls preload="metadata" playsinline aria-label="双足支撑"></video>
+        <p class="demo-caption">双足支撑</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/dog27-side-roll.mp4" controls preload="metadata" playsinline aria-label="侧滚"></video>
+        <p class="demo-caption">侧滚</p>
+      </div>
+      <div class="demo-video">
+        <video src="../assets/dog27-side-flip.mp4" controls preload="metadata" playsinline aria-label="侧空翻"></video>
+        <p class="demo-caption">侧空翻</p>
+      </div>
 
-      <h2>项目背景</h2>
-      <p>在这里补充项目背景：目标、难点、为什么要自研训练框架。</p>
+  
 
       <h2>方法</h2>
       <ul>
-        <li>在这里补充仿真环境、观测与动作空间设计。</li>
-        <li>在这里补充奖励函数、训练框架设计。</li>
-        <li>在这里补充 sim2real 部署流程。</li>
+        <li><strong>统一轮腿控制。</strong> 策略在 50 Hz 下输出 12 个腿关节的位置偏移和 4 个车轮的目标转速。盲走和盲爬使用连续 5 帧的本体观测，包括机身角速度、投影重力、腿关节状态、轮速、上一拍动作和速度指令。训练与回放对齐关节顺序、站姿参考和动作缩放。</li>
+        <li><strong>按接触和落点训练专项动作。</strong> 通用移动在楼梯、斜坡和粗糙地形上学习速度跟踪。高台任务分别确认前轮和后轮登台，再检查四轮是否在台面站稳。跨沟任务检查四轮是否到达对岸并形成持续支撑，据此调整沟宽。立定跳跃锁存目标高度和距离，用机身最高点、首次落地位置及落地后的状态评估一次跳跃。侧滚、侧空翻和跌倒恢复分别训练，覆盖从动作触发到重新支撑的完整过程。</li>
+        <li><strong>从地形真值蒸馏到深度视觉。</strong> 先用 PPO 训练能读取仿真高程、路径目标和接触状态的 Teacher。踩桩时，Teacher 按赛道规则依次确认六个桩，再以四轮落到出口台作为完成条件。Student 在同一场景中执行自己的动作，由冻结的 Teacher 对当前状态提供动作标签，最终仅用本体历史和深度图推理。跨沟与高台也训练了共用的视觉 Student。</li>
+        <li><strong>ONNX 导出与 27RC 仿真联调。</strong> 导出时保存观测项、历史长度和动作映射等元数据，MuJoCo 播放器加载时检查接口。赛道内可在线切换普通移动、窄轮距、站立／低趴和跳跃策略，切换时保留机身位置、朝向、关节姿态和速度，重新初始化新策略的观测历史。</li>
       </ul>
 
-      <h2>结果</h2>
-      <p>在这里补充最终成果。</p>
     </article>
 
     <footer class="detail-footer">© 2026 uwvwko · 返回 <a href="../index.html">首页</a></footer>

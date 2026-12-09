@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>uwvwko · 个人主页</title>
   <meta name="description" content="四足机器人强化学习、仿真与 sim-to-real 的个人主页与作品集。" />
-  <link rel="stylesheet" href="./assets/style.css" />
+  <link rel="stylesheet" href="./assets/style.css?v=email-copy-2" />
 </head>
 <body>
   <div class="page">
@@ -60,11 +60,16 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 8.1 20 6.3a1 1 0 0 0-1.4-1.4l-1.9 1.9H7.3L5.4 4.9A1 1 0 0 0 4 6.3l1.8 1.8A4 4 0 0 0 4 11v6a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-6a4 4 0 0 0-1.8-2.9zM8 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm8 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
             B站
           </a>       
-          <a class="social-chip" href="mailto:2478920603@qq.com">
+          <button class="social-chip" type="button" data-copy-email="2478920603@qq.com" aria-label="复制 QQ 邮箱">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
-            邮箱
-          </a>
+            QQ 邮箱
+          </button>
+          <button class="social-chip" type="button" data-copy-email="uwvwko@gmail.com" aria-label="复制 Gmail">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm1.5 1.5L12 13l6.5-6.5"/></svg>
+            Gmail
+          </button>
         </div>
+        <p class="email-copy-status" role="status"></p>
       </section>
 
       <!-- 关于我 -->
@@ -162,7 +167,7 @@
             <div class="timeline-node"></div>
             <div class="timeline-body">
               <h3>第二十六届 ROBOCON</h3>
-              <p class="timeline-desc">完成16自由度轮狗的全地形通过，包括高墙沟壑梅花桩等复杂地形。</p>
+              <p class="timeline-desc">完成16自由度轮狗的全地形通过，包括高墙沟壑梅花桩等复杂地形,作为视觉组组长代领团队备赛</p>
             </div>
           </div>
 
@@ -218,15 +223,15 @@
         <div class="stack-grid">
           <!-- 复制下面任意一个 .stack-card 即可新增分类 -->
           <div class="stack-card">
-            <div class="stack-card-head"><span class="stack-icon">🧠</span><h3>机器人运控</h3></div>
+            <div class="stack-card-head"><span class="stack-icon"></span><h3>机器人运控</h3></div>
             <div class="stack-tags"><span>mjlab</span><span>isaacgym</span><span>isaaclab</span><span>sim2real</span><span>supermimic</span></div>
           </div>
           <div class="stack-card">
-            <div class="stack-card-head"><span class="stack-icon">🦾</span><h3>机器人系统与感知</h3></div>
+            <div class="stack-card-head"><span class="stack-icon"></span><h3>机器人系统与感知</h3></div>
             <div class="stack-tags"><span>ROS / ROS2</span><span>视觉识别</span><span>雷达slam</span><span>imu</span><span>yolo</span><span>ocr</span></div>
           </div>
           <div class="stack-card">
-            <div class="stack-card-head"><span class="stack-icon">🛠️</span><h3>软件与工具</h3></div>
+            <div class="stack-card-head"><span class="stack-icon"></span><h3>软件与工具</h3></div>
             <div class="stack-tags"><span>Linux</span><span>Git</span><span>Docker</span><span>Markdown / LaTeX</span><span>python</span><span>c / c++</span></div>
           </div>
         </div>
@@ -238,11 +243,13 @@
           <h2 class="contact-title">取得联系</h2>
           <p class="contact-desc">想聊聊吗？欢迎随时联系。</p>
           <div class="contact-buttons">
-            <a class="btn btn-primary" href="mailto:2478920603@qq.com">通过邮件</a>
+            <button class="btn" type="button" data-copy-email="2478920603@qq.com">复制 QQ 邮箱</button>
+            <button class="btn" type="button" data-copy-email="uwvwko@gmail.com">复制 Gmail</button>
             <a class="btn" href="https://github.com/uwvwko-zzz" target="_blank" rel="noopener">GitHub</a>
             <a class="btn" href="https://space.bilibili.com/3546873319131594?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">B站</a>
            
           </div>
+          <p class="email-copy-status" role="status"></p>
         </div>
       </section>
 
@@ -252,6 +259,6 @@
     </main>
   </div>
 
-  <script src="./assets/app.js"></script>
+  <script src="./assets/app.js?v=email-copy-2"></script>
 </body>
 </html>

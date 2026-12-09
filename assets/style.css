@@ -184,6 +184,11 @@ section { margin-bottom: 76px; scroll-margin-top: 90px; }
 .social-chip svg { width: 16px; height: 16px; fill: currentColor; }
 .social-chip:hover { border-color: var(--fg); transform: translateY(-2px); background: var(--bg-soft); }
 
+button[data-copy-email] { font-family: inherit; cursor: pointer; }
+.social-chip[data-copy-email] { color: inherit; }
+.email-copy-status { margin: 12px 0 0; color: var(--fg-muted); font-size: 14px; }
+.email-copy-status:empty { margin: 0; }
+
 /* ============ 通用标题 ============ */
 .section-title { font-size: 1.35rem; font-weight: 700; margin: 0 0 20px; }
 
@@ -360,6 +365,7 @@ section { margin-bottom: 76px; scroll-margin-top: 90px; }
   border-radius: 10px;
   font-weight: 600; font-size: 14px;
   background: var(--bg);
+  color: inherit;
   transition: transform .15s, opacity .15s;
 }
 .btn:hover { transform: translateY(-2px); opacity: .85; }

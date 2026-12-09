@@ -65,3 +65,41 @@
   );
   sections.forEach((s) => io.observe(s));
 })();
+
+// ============ 复制邮箱 ============
+async function copyEmail(email, button) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(email);
+      return true;
+    } catch {
+      // Some browsers restrict Clipboard API access.
+    }
+  }
+
+  const field = document.createElement("textarea");
+  field.value = email;
+  field.readOnly = true;
+  field.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.append(field);
+  field.select();
+  field.setSelectionRange(0, email.length);
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+    button.focus({ preventScroll: true });
+  }
+}
+
+document.querySelectorAll("[data-copy-email]").forEach((button) => {
+  const status = button.closest("section").querySelector(".email-copy-status");
+  button.addEventListener("click", async () => {
+    const email = button.dataset.copyEmail;
+    status.textContent = "";
+    const copied = await copyEmail(email, button);
+    status.textContent = copied ? `已复制：${email}` : `请手动复制：${email}`;
+  });
+});

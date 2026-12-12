@@ -1,19 +1,19 @@
 /* ============ 主题变量 ============ */
 :root {
-  --bg: #f6f8ff;
-  --bg-soft: #eaf0fb;
-  --bg-side: #f0f4ff;
-  --text: #162342;
-  --text-soft: #4c5c78;
-  --text-faint: #596c8a;
-  --border: #d4dff1;
-  --accent: #3e4ac1;
-  --teal: #006c66;
-  --accent-soft: #e8ebff;
-  --code-bg: #eaf0fb;
-  --code-text: #d73a49;
-  --blockquote-bar: #3e4ac1;
-  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 8px 24px rgba(0,0,0,0.04);
+  --bg: #f7f6f2;
+  --bg-soft: #eeeee9;
+  --bg-side: #efefea;
+  --text: #192e39;
+  --text-soft: #506067;
+  --text-faint: #606c70;
+  --border: #d9dcd6;
+  --accent: #17645e;
+  --teal: #21685e;
+  --accent-soft: #e4eeea;
+  --code-bg: #eeeee9;
+  --code-text: #994d37;
+  --blockquote-bar: #17645e;
+  --shadow: 0 2px 5px rgb(18 36 41 / 4%);
   --sidebar-w: 290px;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
           "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -21,20 +21,20 @@
 }
 
 [data-theme="dark"] {
-  --bg: #10182b;
-  --bg-soft: #192742;
-  --bg-side: #172239;
-  --text: #edf2ff;
-  --text-soft: #adbcd6;
-  --text-faint: #91a4c4;
-  --border: #304162;
-  --accent: #b2bdff;
-  --teal: #80dfcc;
-  --accent-soft: #252f59;
-  --code-bg: #192742;
-  --code-text: #ff7b72;
-  --blockquote-bar: #b2bdff;
-  --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.2);
+  --bg: #10191e;
+  --bg-soft: #1c292f;
+  --bg-side: #172329;
+  --text: #ecefea;
+  --text-soft: #b2c0c1;
+  --text-faint: #98aaac;
+  --border: #314148;
+  --accent: #91cfc1;
+  --teal: #9bd5c5;
+  --accent-soft: #203c3b;
+  --code-bg: #1c292f;
+  --code-text: #edb299;
+  --blockquote-bar: #91cfc1;
+  --shadow: 0 2px 5px rgb(18 36 41 / 4%);
 }
 
 * { box-sizing: border-box; }
@@ -56,7 +56,7 @@ body {
   top: 0; left: 0;
   height: 3px;
   width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--teal));
+  background: var(--accent);
   z-index: 1000;
   transition: width 0.1s ease-out;
 }
@@ -91,14 +91,15 @@ body {
   place-items: center;
   width: 36px; height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #3e4ac1, #006c66);
+  background: #195650;
   color: #fff;
   font-weight: 800;
   font-size: 18px;
-  box-shadow: 0 4px 12px rgba(79,110,247,0.3);
+  box-shadow: var(--shadow);
 }
 
 .brand-title { font-weight: 700; font-size: 15px; }
+.brand-title a { color: inherit; }
 .brand-sub { font-size: 11px; color: var(--text-faint); letter-spacing: 0.04em; }
 
 .icon-btn {

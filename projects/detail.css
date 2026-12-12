@@ -97,14 +97,12 @@
   border: 1px solid var(--border);
   color: var(--fg-muted);
 }
-.status-badge.delivered { background: #e8f5e9; color: #1b7f3a; border-color: #b7dfc0; }
-.status-badge.real { background: #e3f2fd; color: #1565c0; border-color: #b3d7f5; }
-.status-badge.sim { background: #fff3e0; color: #b26a00; border-color: #ffd9a0; }
-@media (prefers-color-scheme: dark) {
-  .status-badge.delivered { background: #1b3a24; color: #8fe0a6; border-color: #2d5c3a; }
-  .status-badge.real { background: #142b45; color: #8fc4f5; border-color: #23476e; }
-  .status-badge.sim { background: #3a2a12; color: #f0c07a; border-color: #5c4423; }
+.status-badge.delivered, .status-badge.real {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
 }
+.status-badge.sim { background: var(--bg-soft); color: var(--fg-muted); }
 .intern-item h4 { color: var(--fg); font-size: 1.15rem; margin: 24px 0 10px; }
 .intern-item p { margin: 0 0 12px; color: var(--fg-muted); font-size: 14px; line-height: 1.7; }
 .intern-item ul { margin: 0 0 12px; padding-left: 22px; color: var(--fg-muted); font-size: 14px; }
@@ -154,7 +152,7 @@
   display: grid; place-items: center;
   width: 36px; height: 36px;
   border-radius: 50%;
-  background: #fb7299; color: #fff;
+  background: var(--pill-bg); color: var(--pill-fg);
   font-size: 15px;
   flex: none;
 }

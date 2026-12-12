@@ -1,44 +1,40 @@
 /* ============ 主题变量 ============ */
 :root {
-  --bg: #f6f8ff;
-  --bg-soft: #eaf0fb;
-  --fg: #162342;
-  --fg-muted: #4c5c78;
-  --border: #d4dff1;
-  --card: #ffffff;
-  --accent: #3e4ac1;
-  --accent-soft: #e8ebff;
-  --accent-border: #b9c4ff;
-  --teal: #006c66;
-  --teal-soft: #e0f5f0;
-  --hero-glow: #e2e8ff;
-  --pill-bg: #3e4ac1;
+  --bg: #f7f6f2;
+  --bg-soft: #eeeee9;
+  --fg: #192e39;
+  --fg-muted: #506067;
+  --border: #d9dcd6;
+  --card: #fffefa;
+  --accent: #17645e;
+  --accent-soft: #e4eeea;
+  --accent-border: #94afa7;
+  --teal: #21685e;
+  --teal-soft: #e8efeb;
+  --pill-bg: #193943;
   --pill-fg: #ffffff;
-  --dock-bg: rgba(250, 252, 255, .9);
-  --shadow: 0 1px 2px rgba(28,48,96,.05), 0 8px 24px rgba(28,48,96,.08);
-  --shadow-dock: 0 0 0 1px rgba(0,0,0,.04), 0 2px 6px rgba(0,0,0,.06), 0 12px 28px rgba(0,0,0,.08);
+  --dock-bg: rgba(247, 246, 242, .95);
+  --shadow: 0 2px 5px rgb(18 36 41 / 4%);
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
           "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 
 [data-theme="dark"] {
-  --bg: #10182b;
-  --bg-soft: #192742;
-  --fg: #edf2ff;
-  --fg-muted: #adbcd6;
-  --border: #304162;
-  --card: #172239;
-  --accent: #b2bdff;
-  --accent-soft: #252f59;
-  --accent-border: #5767a1;
-  --teal: #80dfcc;
-  --teal-soft: #163a40;
-  --hero-glow: #222e57;
-  --pill-bg: #b2bdff;
-  --pill-fg: #141d38;
-  --dock-bg: rgba(23, 34, 57, .9);
-  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
-  --shadow-dock: 0 -8px 40px -8px rgba(255,255,255,.08) inset, 0 0 0 1px rgba(255,255,255,.08);
+  --bg: #10191e;
+  --bg-soft: #1c292f;
+  --fg: #ecefea;
+  --fg-muted: #b2c0c1;
+  --border: #314148;
+  --card: #172329;
+  --accent: #91cfc1;
+  --accent-soft: #203c3b;
+  --accent-border: #48726b;
+  --teal: #9bd5c5;
+  --teal-soft: #203634;
+  --pill-bg: #91cfc1;
+  --pill-fg: #102321;
+  --dock-bg: rgba(16, 25, 30, .95);
+  --shadow: 0 2px 5px rgb(18 36 41 / 4%);
 }
 
 * { box-sizing: border-box; }
@@ -48,7 +44,7 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: var(--font);
-  background: radial-gradient(ellipse 55rem 31rem at 50% 0, var(--hero-glow), transparent), var(--bg);
+  background: var(--bg);
   color: var(--fg);
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
@@ -64,7 +60,7 @@ a { color: inherit; text-decoration: none; }
   top: 0; left: 0;
   height: 3px;
   width: 0;
-  background: linear-gradient(90deg, var(--accent), var(--teal));
+  background: var(--accent);
   z-index: 1001;
   transition: width .08s linear;
 }
@@ -152,8 +148,8 @@ a { color: inherit; text-decoration: none; }
 .hero-name {
   font-size: clamp(2.35rem, 4.8vw, 3.95rem);
   font-weight: 800;
-  letter-spacing: -.065em;
-  line-height: 1.13;
+  letter-spacing: -.045em;
+  line-height: 1.18;
   margin: 20px 0 18px;
 }
 .hero-name span { color: var(--teal); }
@@ -166,7 +162,7 @@ a { color: inherit; text-decoration: none; }
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: 10px;
   background: var(--card);
   box-shadow: var(--shadow);
 }
@@ -213,7 +209,7 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 14px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 7px;
   font-size: 14px; font-weight: 500;
   background: var(--bg);
   transition: border-color .15s, transform .15s, background .15s;
@@ -264,7 +260,7 @@ button[data-copy-email] { font-family: inherit; cursor: pointer; }
   grid-template-rows: auto 1fr;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 10px;
   overflow: hidden;
   box-shadow: var(--shadow);
   transition: transform .2s, border-color .2s;
@@ -403,8 +399,14 @@ button[data-copy-email] { font-family: inherit; cursor: pointer; }
   text-align: center;
   padding: 48px 20px;
   border: 1px solid var(--border);
-  border-radius: 20px;
-  background: linear-gradient(125deg, var(--accent-soft), var(--teal-soft));
+  border-radius: 10px;
+  background: #192f38;
+  color: #f7f6f2;
+  --fg-muted: #c1cfce;
+  --bg: #243f47;
+  --border: #476068;
+  --accent-border: #99cdbf;
+  --accent: #99cdbf;
 }
 .contact-title { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; margin: 0 0 10px; letter-spacing: -0.03em; }
 .contact-desc { color: var(--fg-muted); margin: 0 0 26px; }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dog27 · Playground</title>
+<link rel="icon" href="../assets/avatar.jpg">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<header><a href="../">← uwvwko</a><span>PLAYGROUND</span><b>Dog27</b></header>
+<main>
+<canvas aria-label="Dog27 实时物理仿真"></canvas>
+<section id="info"><div class="selectors">
+<label>策略模型<select id="policy" disabled></select></label>
+<label>地形路线<select id="lane" disabled></select></label>
+<label hidden>初始姿态<select id="tilt"><option value="90">向右侧倒</option><option value="-90">向左侧倒</option><option value="180">四脚朝天</option></select></label>
+</div><button id="pose" hidden>切换低趴 · C</button><button id="balance" hidden>切换双足 · B</button><div id="status" role="status">正在加载模型与仿真引擎…</div></section>
+<details id="monitor">
+  <summary><span>实时监控</span><span class="reading"><strong id="speed">—</strong> m/s</span></summary>
+  <div class="metrics">
+    <div class="row">水平速度<b id="linear">—</b></div>
+    <div class="row">角速度<b id="angular">—</b></div>
+    <div class="row" title="相对出生点支撑面的机身高度">机身高度<b id="altitude">—</b></div>
+    <h2>机身姿态</h2>
+    <div class="row">横滚<i></i><b id="roll">—</b></div>
+    <div class="row">俯仰<i></i><b id="pitch">—</b></div>
+    <div class="row">偏航<i></i><b id="yaw">—</b></div>
+    <h2>轮地接触</h2>
+    <div id="wheels"><span>左前</span><span>右前</span><span>左后</span><span>右后</span></div>
+    <h2 class="row">关节力矩<b id="torque">—</b></h2>
+    <canvas id="trace" width="450" height="104" aria-label="近四秒各关节最大绝对力矩曲线"></canvas>
+    <div class="legend">近 4 秒 · 最大绝对值</div>
+    <h2>运行频率</h2>
+    <div class="row">策略推理<b id="policyRate">—</b></div>
+    <div class="row">物理仿真<b id="physicsRate">—</b></div>
+    <div class="row">画面渲染<b id="fps">—</b></div>
+  </div>
+</details>
+<section id="depth" hidden>
+<div>前视深度 <small>64 × 48</small></div>
+<canvas width="64" height="48" aria-label="视觉模型最新输入深度图"></canvas>
+<div>近 5 cm <span></span> 远 3 m</div>
+</section>
+<div id="hint">按住 W 前进 · 拖动旋转视角 · 滚轮缩放</div>
+</main>
+<footer>
+<button id="perform" hidden></button>
+<button id="randomFall" hidden>随机倾倒 · F</button>
+<button id="auto" role="switch" aria-checked="false" hidden>自动行走<span aria-hidden="true"></span></button>
+<div id="keys">
+<button data-key="q" aria-label="左转">Q ↶</button><button data-key="w" aria-label="前进">W ↑</button><button data-key="e" aria-label="右转">E ↷</button>
+<button data-key="a" aria-label="左移">A ←</button><button data-key="s" aria-label="后退">S ↓</button><button data-key="d" aria-label="右移">D →</button>
+</div>
+<label>前进指令 <output>1.0 m/s</output><input type="range" min=".3" max="2" value="1" step=".1"></label>
+<div id="jumpControls" hidden>
+<label>目标机身高度 <output>100 cm</output><input id="height" type="range" min="62" max="100" value="100"></label>
+<label>前跳距离 <output>0 cm</output><input id="distance" type="range" min="0" max="120" step="5" value="0"></label>
+<button id="jump">跳跃 · J</button>
+</div>
+<div class="actions"><button id="pause">暂停</button><button id="reset">重置 · R</button></div>
+</footer>
+<script type="module" src="main.js?v=8"></script>
+</body></html>

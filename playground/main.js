@@ -1,0 +1,234 @@
+import {telemetry} from './telemetry.js';
+import {maneuvers,practiceY} from './maneuvers.js';
+import {depthPanel} from './depth.js';
+import {lanes} from './course.js';
+import {simulation,policies} from './physics.js';
+import {viewer} from './view.js';
+
+const $=s=>document.querySelector(s);
+const status=$('#status'), slider=$('input');
+const buttons=[...document.querySelectorAll('[data-key]')];
+const held=new Map();
+let paused=false,reset=false,low=false;
+const policy=$('#policy'), lane=$('#lane'), pose=$('#pose');
+for(const [key,item] of Object.entries(policies)) policy.add(new Option(item.name,key));
+lanes.forEach(([name,y])=>lane.add(new Option(name,y)));
+function posture(value) {
+  low=value;
+  pose.textContent=low?'切换站立 · C':'切换低趴 · C';
+}
+pose.onclick=()=>posture(!low);
+function press(id,key) {
+  if(key) held.set(id,key); else held.delete(id);
+  for(const b of buttons) b.classList.toggle('active',[...held.values()].includes(b.dataset.key));
+}
+for(const b of buttons) {
+  b.onpointerdown=e=>{
+    b.setPointerCapture(e.pointerId);
+    press(e.pointerId,b.dataset.key);
+  };
+  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>press(e.pointerId);
+  b.oncontextmenu=e=>e.preventDefault();
+}
+function release() {
+  held.clear();
+  press(null);
+}
+window.onblur=release;
+document.onvisibilitychange=release;
+window.onkeydown=e=>{
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const key=e.code.slice(3).toLowerCase();
+  if(!e.repeat && e.code==='KeyJ' && !$('#jumpControls').hidden) $('#jump').click();
+  if(!e.repeat && e.code==='KeyB' && !$('#balance').hidden) $('#balance').click();
+  if(!e.repeat && e.code==='KeyF' && !$('#randomFall').hidden) $('#randomFall').click();
+  if(!e.repeat && e.code==='KeyH' && !$('#perform').hidden) $('#perform').click();
+  if(!e.repeat && e.code==='KeyC' && !pose.hidden) pose.click();
+  if(e.code==='KeyR') $('#reset').click();
+  if(buttons.some(b=>!b.disabled && b.dataset.key===key)) press(e.code,key);
+};
+window.onkeyup=e=>press(e.code);
+slider.oninput=()=>$('output').value=Number(slider.value).toFixed(slider.step==='0.05'?2:1)+' m/s';
+function command() {
+  const keys=new Set(held.values());
+  return [(keys.has('w')-keys.has('s'))*slider.value,
+          (keys.has('a')-keys.has('d'))*.5,(keys.has('q')-keys.has('e'))*1.1];
+}
+function error(e) {
+  console.error(e);
+  status.textContent='仿真未能运行，请刷新重试 · '+e.message;
+}
+async function start() {
+  const sim=await simulation();
+  const monitor=telemetry(sim);
+  const {draw,readDepth}=viewer($('main > canvas'),sim);
+  const showDepth=depthPanel($('#depth canvas'));
+  const perform=$('#perform'), tilt=$('#tilt');
+  let active='terrain', stage='ready';
+  const balance=$('#balance'), jumpButton=$('#jump');
+  for(const input of document.querySelectorAll('#jumpControls input')) {
+    input.oninput=()=>input.parentNode.querySelector('output').value=input.value+' cm';
+    input.oninput();
+  }
+  balance.onclick=()=>{
+    if(active==='biped' && !reset) sim.motion.toggle();
+  };
+  jumpButton.onclick=()=>{
+    if(active==='jump' && !reset && !paused) {
+      sim.motion.trigger(Number($('#height').value)/100,Number($('#distance').value)/100);
+    }
+  };
+  function motionState() {
+    if(policy.disabled || !sim.motion) return;
+    const motion=sim.motion;
+    if(active==='jump') {
+      jumpButton.disabled=paused || motion.stage!=='待命' || sim.data.time<.25;
+      const label=motion.stage==='待命' ? motion.result || '平地 · 准备跳跃' : motion.stage;
+      status.textContent=paused?'已暂停':label;
+    } else if(active==='biped') {
+      balance.textContent=motion.mode?'切回四轮 · B':'切换双足 · B';
+      const switching=Math.abs(motion.mode-motion.progress)>.05;
+      for(const b of buttons) b.disabled=switching || (motion.mode && ['a','d'].includes(b.dataset.key));
+      const label=switching?(motion.mode?'正在起身':'正在落下'):(motion.mode?'双后轮支撑':'四轮支撑');
+      status.textContent=paused?'已暂停':sim.data.qpos[2]<.25?'已倾倒 · R 重置':label;
+    }
+  }
+  function state() {
+    const skill=maneuvers[active];
+    $('#pause').disabled=!!skill && stage!=='running';
+    if(skill) {
+      perform.textContent=(stage==='ready'?'开始':'重新')+skill.name+' · H';
+      status.textContent=stage==='ready'?'平地 · 准备就绪':stage==='done'?'动作结束':paused?'已暂停':'● '+skill.name+'中';
+    }
+    $('#auto').setAttribute('aria-checked',String(active==='rc' && !paused));
+    if(active==='rc') {
+      status.textContent=paused?'自动行走已关闭':'● RC27 · 自动行走中';
+      return;
+    }
+    $('#pause').textContent=paused?'继续':'暂停';
+    if(skill) return;
+    const training=active==='terrain' && ['0','-40'].includes(lane.value);
+    status.textContent=paused?'已暂停':training?'● 通用地形 · 课程 10 / 10':'● 运行中 · MuJoCo / ONNX';
+  }
+  $('#auto').onclick=$('#pause').onclick=()=>{paused=!paused; release(); state()};
+  function restart(run) {
+    stage=run?'running':'ready';
+    reset=true;
+    paused=active==='rc' || (!!maneuvers[active] && !run);
+    posture(false);
+    release();
+    state();
+  }
+  $('#reset').onclick=tilt.onchange=()=>restart(false);
+  perform.onclick=()=>restart(true);
+  const randomFall=$('#randomFall');
+  const randomPose=new Option('', 'random');
+  let direction=0;
+  randomFall.onclick=()=>{
+    direction=(direction+1+Math.floor(Math.random()*359))%360;
+    randomPose.text='随机 · '+direction+'°';
+    if(!randomPose.parentNode) tilt.add(randomPose);
+    tilt.value='random';
+    restart(true);
+  };
+  policy.disabled=lane.disabled=false;
+  lane.onchange=()=>{
+    if(active==='terrain') {
+      slider.value=lane.value==='-40'?.4:1;
+      slider.oninput();
+    }
+    $('#reset').click();
+  };
+  policy.onchange=()=>{
+    policy.disabled=lane.disabled=true;
+    release();
+    status.textContent='正在切换模型…';
+  };
+  state();
+  let previous=performance.now(), debt=0;
+  async function frame(now) {
+    debt=Math.min(.1,debt+(now-previous)/1000);
+    previous=now;
+    // Change the session between inference steps, never during a pending run.
+    if(policy.disabled) {
+      const key=policy.value, item=policies[key];
+      try {
+        await sim.select(key);
+        active=key;
+        const single=!!maneuvers[key];
+        perform.hidden=!single;
+        lane.closest('label').hidden=single || !!item.flat;
+        balance.hidden=key!=='biped';
+        $('#jumpControls').hidden=key!=='jump';
+        randomFall.hidden=tilt.closest('label').hidden=key!=='recovery';
+        if(!single && !item.flat) lane.selectedIndex=item.lane;
+        $('#depth').hidden=!item.camera;
+        const auto=key==='rc';
+        $('#auto').hidden=!auto;
+        $('#keys').hidden=auto || single;
+        slider.closest('label').hidden=auto || single || key==='jump';
+        $('#pause').hidden=auto;
+        for(const button of buttons) button.disabled=auto || single;
+        slider.max=key==='vision'?'0.75':key==='biped'?'0.5':'2';
+        slider.step=item.camera?'0.05':'0.1';
+        slider.value=item.speed ?? 1;
+        slider.oninput();
+        pose.hidden=key!=='posture';
+        $('#hint').textContent=single?'按 H 执行一次 · R 重置 · 拖动旋转视角':{
+          jump:'按 J 跳跃 · 距离为 0 时原地跳',
+          biped:'按 B 切换支撑 · W/S 前后 · Q/E 转向',
+          terrain:'按住 W 前进 · 拖动旋转视角 · 滚轮缩放',
+          blind:'按住 W 盲爬高台 · 建议速度 0.5 m/s',
+          rc:'开启自动行走踩桩 · 关闭暂停 · R 重置',
+          vision:'按住 W 接近高台或沟壑 · 亮处近，暗处远',
+          bridge:'按住 W 上桥 · 用 Q / E 微调方向',
+          wall:'按住 W 连续越障 · 建议速度 0.4 m/s',
+          posture:'按 C 切换姿态 · 低趴时限速 0.4 m/s'
+        }[key];
+        $('#reset').click();
+      } catch(e) {
+        console.error(e);
+        policy.value=active;
+        status.textContent='模型加载失败，请重新选择';
+      } finally {
+        policy.disabled=lane.disabled=false;
+        previous=performance.now();
+      }
+    }
+    if(reset) {
+      const random=tilt.value==='random';
+      sim.reset((maneuvers[active] || policies[active].flat)?practiceY:Number(lane.value),
+                random?90:Number(tilt.value),random?direction:0);
+      if(active==='rc') showDepth(readDepth('stones'));
+      if(active==='terrain') {
+        const hints={'-40':'三道墙高 30 cm · 建议速度 0.4 m/s',
+          '-8':'石板随机高度 −20 至 +20 cm · 刷新重新生成',
+          28:'沟宽 60 cm · 沟深 50 cm',36:'沟宽 80 cm · 沟深 50 cm'};
+        $('#hint').textContent=hints[lane.value] || '按住 W 前进 · 拖动旋转视角 · 滚轮缩放';
+      }
+      monitor.reset();
+      reset=false;
+      debt=0;
+    }
+    if(paused || document.hidden) debt=0;
+    while(debt>=.02 && !paused) {
+      const input=active==='rc' ? [policies.rc.speed,0,0] : command();
+      await sim.step(input,low,readDepth);
+      monitor.sample();
+      debt-=.02;
+      if(maneuvers[active] && sim.data.time>=maneuvers[active].duration-1e-8 && !reset) {
+        stage='done';
+        paused=true;
+        state();
+      }
+    }
+    motionState();
+    monitor.update(now,paused);
+    if(sim.latestDepth) showDepth(sim.latestDepth);
+    draw();
+    schedule();
+  }
+  function schedule(){requestAnimationFrame(t=>frame(t).catch(error))}
+  schedule();
+}
+start().catch(error);

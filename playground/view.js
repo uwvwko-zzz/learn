@@ -1,0 +1,132 @@
+import {depthCamera} from './depth.js';
+import * as T from './vendor/three.module.min.js';
+import {boxes,lanes,gaps,stairDepth} from './course.js';
+
+export function viewer(canvas,{model:m,data:d}) {
+  const renderer = new T.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(43,1,.025,80);
+  camera.up.set(0,0,1);
+  scene.background=new T.Color(0xb8cbd5);
+  scene.fog=new T.FogExp2(0xb8cbd5,.068);
+  const sky=new T.HemisphereLight(0xe2f2ff,0xb5c6d5,1.7);
+  sky.position.set(0,0,1);
+  const sun=new T.DirectionalLight(0xfff4df,2.35);
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.1,far:18});
+  sun.shadow.normalBias=.004;
+  scene.add(sun,sun.target,sky);
+  function mesh(geometry,color,shadow=false) {
+    const obj=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.68}));
+    obj.receiveShadow=true;
+    obj.castShadow=shadow;
+    scene.add(obj);
+    return obj;
+  }
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=512;
+  const ctx=tile.getContext('2d');
+  ctx.fillStyle='#415667'; ctx.fillRect(0,0,512,512);
+  ctx.fillStyle='#506777';
+  for(let i=0;i<512;i+=128) {
+    ctx.fillRect(i,0,i?1:3,512); ctx.fillRect(0,i,512,i?1:3);
+  }
+  ctx.fillStyle='#a3b7bd';ctx.fillRect(0,0,15,3);ctx.fillRect(0,0,3,15);
+  const grid=new T.CanvasTexture(tile);
+  grid.colorSpace=T.SRGBColorSpace;
+  grid.wrapS=grid.wrapT=T.RepeatWrapping;
+  grid.anisotropy=8;
+  const floor=mesh(new T.PlaneGeometry(80,80),0x233544);
+  for(const [y,width] of gaps) {
+    for(const x of [1.96,2+width+.04])
+      mesh(new T.PlaneGeometry(.08,8),0xffad45).position.set(x,y,.001);
+  }
+  for(const s of boxes) {
+    const block=mesh(new T.BoxGeometry(s.length,s.width,s.height),s.color,true);
+    if(s.isGround) {
+      const uv=block.geometry.attributes.uv;
+      for(let n=0;n<uv.count;n++) uv.setXY(n,
+        s.x+(uv.getX(n)-.5)*s.length,s.y+(uv.getY(n)-.5)*s.width);
+      block.material.map=grid;
+      block.castShadow=false;
+    }
+    block.position.set(s.x,s.y,s.z);
+    block.rotation.y=s.angle;
+    if(s.width===.56) {
+      for(const side of [-1,1])
+        mesh(new T.BoxGeometry(s.length-.02,.04,.002),0xffad45).position.set(s.x,side*(s.width/2-.04)+s.y,s.height);
+    }
+  }
+  for(const [,center] of lanes.filter(([,y])=>y!==0 && y!==-8 && !gaps.some(g=>g[0]===y))) for(const y of [-1.45,1.45]) for(let i=-3;i<16;i++) {
+    mesh(new T.PlaneGeometry(.47,.034),0xb6d8d8).position.set(i,y+center,.001);
+  }
+  const parts=[];
+  for(let i=0;i<m.ngeom;i++) {
+    if(m.geom_group[i]!==2) continue;
+    const id=m.geom_dataid[i], start=m.mesh_vertadr[id]*3, face=m.mesh_faceadr[id]*3;
+    const geom=new T.BufferGeometry();
+    geom.setAttribute('position',new T.Float32BufferAttribute(m.mesh_vert.slice(start,start+3*m.mesh_vertnum[id]),3));
+    geom.setIndex(Array.from(m.mesh_face.slice(face,face+3*m.mesh_facenum[id])));
+    geom.computeVertexNormals();
+    const wheel=id>0 && id%4===0;
+    const obj=mesh(geom,wheel?0x18232e:id%4===3?0x344755:0xeff3f4,true);
+    obj.material.flatShading=true;
+    parts.push({obj,i});
+  }
+  let azimuth=-2.68,pitch=.59,radius=2.45,drag;
+  const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
+  canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);
+    drag=[e.clientX,e.clientY];
+  };
+  canvas.onlostpointercapture=()=>drag=null;
+  canvas.onpointermove=e=>{
+    if(!drag) return;
+    azimuth-=(e.clientX-drag[0])*.008;
+    pitch=clamp(pitch+(e.clientY-drag[1])*.006,.1,1.48);
+    drag=[e.clientX,e.clientY];
+  };
+  canvas.onwheel=e=>{e.preventDefault();radius=clamp(radius*Math.exp(.001*e.deltaY),1.2,9)};
+  // Offset only the spectator camera. Keep the policy depth camera unchanged.
+  const panel=document.getElementById('monitor');
+  function frameCamera(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const inset=panel?.open && w<=540 ? panel.offsetWidth : 0;
+    camera.setViewOffset(w,h,inset/2,inset ? h*.055 : 0,w,h);
+    camera.zoom=inset ? Math.min(.78,1.25*(w-inset)/w) : 1;
+    camera.updateProjectionMatrix();
+  }
+  panel?.addEventListener('toggle',frameCamera);
+  new ResizeObserver(()=>{
+    frameCamera();
+    renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+  }).observe(canvas);
+  const mat=new T.Matrix4(), target=new T.Vector3();
+  let capture;
+  function readDepth(profile) {
+    capture ??= depthCamera(renderer,m,d,parts);
+    return capture(profile);
+  }
+  function draw(){
+    const pos=d.geom_xpos, rot=d.geom_xmat;
+    for(const {obj,i} of parts) {
+      obj.position.fromArray(pos,3*i);
+      const k=i*9;
+      mat.set(rot[k],rot[k+1],rot[k+2],0, rot[k+3],rot[k+4],rot[k+5],0,
+              rot[k+6],rot[k+7],rot[k+8],0, 0,0,0,1);
+      obj.quaternion.setFromRotationMatrix(mat);
+    }
+    const [x,y,z]=d.qpos;
+    target.set(x,y,z-.09);
+    floor.position.set(Math.round(x),Math.round(y),-stairDepth);
+    sun.position.set(x+3,y-4,7); sun.target.position.copy(target);
+    const r=radius*Math.max(1,.88/camera.aspect);
+    camera.position.set(r*Math.cos(azimuth)*Math.cos(pitch),r*Math.sin(azimuth)*Math.cos(pitch),r*Math.sin(pitch)).add(target);
+    camera.lookAt(target);
+    renderer.render(scene,camera);
+  };
+  return {draw,readDepth};
+}

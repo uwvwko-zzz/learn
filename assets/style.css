@@ -446,3 +446,18 @@ button[data-copy-email] { font-family: inherit; cursor: pointer; }
   .project-card, .hero-link span { transition: none; }
   .project-card:hover, .project-card:focus-within, .hero-link:hover span { transform: none; }
 }
+
+/* Keep all five navigation links and both controls accessible on narrow screens. */
+@media (max-width: 480px) {
+  html[lang="en"] .wordmark { display: none; }
+  html[lang="en"] .site-nav { width: 100%; justify-content: space-between; gap: 4px; }
+  html[lang="en"] .site-nav a { font-size: clamp(11px, 3.25vw, 13px); }
+}
+@media (max-width: 375px) {
+  .site-header-inner { padding-inline: 9px; gap: 6px; }
+  .site-nav { gap: 6px; }
+}
+@media (min-width: 481px) and (max-width: 620px) {
+  .site-header-inner { padding-inline: 14px; gap: 10px; }
+  .site-nav { gap: 9px; }
+}

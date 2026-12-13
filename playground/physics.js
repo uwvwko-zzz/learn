@@ -1,4 +1,5 @@
 import {biped,jump} from './locomotion.js';
+import {beginLoad,loadDone} from './progress.js';
 import {maneuvers,maneuver} from './maneuvers.js';
 import loadMuJoCo from './vendor/mujoco.js';
 import * as ort from './vendor/ort.wasm.min.mjs';
@@ -27,7 +28,7 @@ export const policies = {
 async function scene() {
   const [mj, xml] = await Promise.all([loadMuJoCo(), asset('dog27.xml').then(r => r.text())]);
   await Promise.all([...xml.matchAll(/file="([^"]+)"/g)].map(async ([,file]) => {
-    const bytes = await (await asset(file)).arrayBuffer();
+    const bytes = await (await fetch('./robot/' + file)).arrayBuffer();
     mj.FS.writeFile('/' + file, new Uint8Array(bytes));
   }));
   const ground = `<geom type="plane" pos="0 0 ${-stairDepth}" size="30 30 .1" friction=".8 .02 .001"/>`;
@@ -43,6 +44,7 @@ function torque(u,v,peak,rpm) {
 }
 
 export async function simulation() {
+  beginLoad();
   ort.env.wasm.numThreads = 1;
   const sessions=new Map();
   let policy,kind,obs,input,blend,skill,motion;
@@ -188,5 +190,6 @@ export async function simulation() {
   }
   await select('terrain');
   reset();
+  loadDone();
   return {model,data,step,reset,select,get motion(){return motion},get latestDepth(){return frameIndex<0?null:stack.subarray(0,frameSize)}};
 }

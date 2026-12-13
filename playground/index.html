@@ -5,12 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dog27 · Playground</title>
 <link rel="icon" href="../assets/avatar.jpg">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header><a href="../">← uwvwko</a><span>PLAYGROUND</span><b>Dog27</b></header>
 <main>
 <canvas aria-label="Dog27 实时物理仿真"></canvas>
+<div id="loading" role="status" aria-live="polite">
+  <div class="card">
+    <div class="title">正在加载仿真</div>
+    <div id="loadText">准备资源…</div>
+    <div class="track"><i id="loadBar"></i></div>
+    <div class="percent"><span id="loadPercent">0%</span><span>MuJoCo · ONNX</span></div>
+  </div>
+</div>
 <section id="info"><div class="selectors">
 <label>策略模型<select id="policy" disabled></select></label>
 <label>地形路线<select id="lane" disabled></select></label>
@@ -60,5 +68,5 @@
 </div>
 <div class="actions"><button id="pause">暂停</button><button id="reset">重置 · R</button></div>
 </footer>
-<script type="module" src="main.js?v=9"></script>
+<script type="module" src="main.js?v=11"></script>
 </body></html>

@@ -1,3 +1,4 @@
+import {watchFetch} from './progress.js';
 import {telemetry} from './telemetry.js';
 import {maneuvers,practiceY} from './maneuvers.js';
 import {depthPanel} from './depth.js';
@@ -5,6 +6,7 @@ import {lanes} from './course.js';
 import {simulation,policies} from './physics.js';
 import {viewer} from './view.js';
 
+watchFetch();
 const $=s=>document.querySelector(s);
 const status=$('#status'), slider=$('input');
 const buttons=[...document.querySelectorAll('[data-key]')];

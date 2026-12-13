@@ -16,6 +16,16 @@ section{top:24px}
 small,output{color:#9fdbcf}
 h1{font-size:24px;margin:5px 0}
 #status{font-size:13px;color:#c7d6de}
+#loading{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#1c3644,#0a131b 72%);transition:opacity .35s ease,visibility .35s ease}
+#loading[hidden]{display:none}
+#loading.done{opacity:0;visibility:hidden}
+#loading .card{width:min(420px,86vw);padding:22px 24px;border:1px solid #ffffff20;border-radius:16px;background:#0f2330e8;box-shadow:0 18px 60px #0008}
+#loading .title{font-size:18px;font-weight:700;color:#d9f7ee;margin-bottom:8px}
+#loadText{font-size:13px;color:#a8c2ce;min-height:20px;overflow-wrap:anywhere}
+#loading .track{height:8px;margin-top:14px;border-radius:999px;background:#263b48;overflow:hidden}
+#loadBar{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7fc9bb,#a6f0d8);transition:width .18s ease}
+#loading .percent{display:flex;justify-content:space-between;margin-top:8px;font:600 11px monospace;letter-spacing:.08em;color:#8fb0bd}
+#loading .percent span:first-child{color:#d9f7ee}
 strong{font:26px monospace;line-height:1.5}
 #hint{bottom:19px;left:50%;transform:translateX(-50%);padding:9px 17px;font-size:13px;white-space:nowrap}
 footer{justify-content:space-between;padding-block:18px;flex-wrap:wrap}
@@ -40,6 +50,7 @@ button{padding:0 10px}.actions{flex-direction:column;gap:6px}
 select{display:block;border:1px solid #506774;border-radius:6px;color:#fff;background:#213340;font:600 15px system-ui;padding:7px;margin-top:5px;cursor:pointer}
 #pose{min-height:32px;margin-bottom:8px;color:#9fdfd1}
 @media(max-width:540px){
+  #loading .card{padding:18px}
   #info{max-width:72%}
   .selectors{gap:5px}
   select{font-size:13px;padding:5px 1px}

@@ -141,7 +141,7 @@ function renderMarkdown(md) {
   const formulas = [];
   function stash(formula) {
     formulas.push(formula);
-    return `\u0000FORMULA${formulas.length - 1}\u0000`; // 用不可见字符做占位
+    return `\uE000${formulas.length - 1}\uE001`; // HTML 解析会移除 NUL，改用私用区字符
   }
   // 依次处理：块级 $$...$$（贪婪按行）、行内 $...$
   md = md.replace(/\$\$[\s\S]+?\$\$/g, stash);
@@ -152,9 +152,16 @@ function renderMarkdown(md) {
   // 外链新窗口打开
   html = html.replace(/<a\s+href="(https?:[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
 
-  // 还原公式
-  html = html.replace(/\u0000FORMULA(\d+)\u0000/g, (_, i) => formulas[Number(i)]);
   el.body.innerHTML = html;
+
+  // 只还原文本节点，避免公式中的 <、> 和 & 被当作 HTML 解析。
+  const walker = document.createTreeWalker(el.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.data.includes("\uE000")) {
+      node.data = node.data.replace(/\uE000(\d+)\uE001/g, (token, i) => formulas[i] ?? token);
+    }
+  }
 
   // KaTeX 自动渲染（$...$ 与 $$...$$）
   if (window.renderMathInElement) {
@@ -219,10 +226,14 @@ function buildToc() {
   // 1) 推断层级
   tocRows = headings.map((h) => {
     const tagLevel = Number(h.tagName[1]);
-    const level = inferLevel(h.textContent, tagLevel);
+    // KaTeX 同时生成 MathML 和可见公式，目录只取一份文字。
+    const label = h.cloneNode(true);
+    label.querySelectorAll(".katex-mathml").forEach(node => node.remove());
+    const text = label.textContent;
+    const level = inferLevel(text, tagLevel);
     const id = h.id || headingId(h.textContent, level);
     h.id = id;
-    return { id, level, text: h.textContent, parent: null, el: null };
+    return { id, level, text, parent: null, el: null };
   });
 
   // 2) 用栈建立父子链：parent = 最近的更浅层级
@@ -245,7 +256,7 @@ function buildToc() {
       ? `<span class="toc-arrow" title="展开/折叠">▸</span>`
       : `<span class="toc-arrow placeholder"></span>`;
     return `<div class="toc-row lvl-${r.level}" data-anchor="${r.id}" data-parent="${r.parent || ""}">
-      <a href="${makeHash(currentDoc, r.id)}" class="toc-link" data-anchor="${r.id}">${r.text}</a>
+      <a href="${makeHash(currentDoc, r.id)}" class="toc-link" data-anchor="${r.id}">${r.text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</a>
       ${arrow}
     </div>`;
   }).join("");

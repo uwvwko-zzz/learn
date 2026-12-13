@@ -128,5 +128,15 @@ export function viewer(canvas,{model:m,data:d}) {
     camera.lookAt(target);
     renderer.render(scene,camera);
   };
-  return {draw,readDepth};
+  let savedView;
+  function sideView(enable) {
+    if(enable && !savedView) {
+      savedView=[azimuth,pitch,radius];
+      [azimuth,pitch,radius]=[-1.35,.28,2.4];
+    } else if(!enable && savedView) {
+      [azimuth,pitch,radius]=savedView;
+      savedView=null;
+    }
+  }
+  return {draw,readDepth,sideView};
 }

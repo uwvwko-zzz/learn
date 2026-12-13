@@ -57,7 +57,7 @@ export async function simulation() {
     skill=maneuvers[key] ? maneuver(key,model,data,home) : null;
     // These policies use the extended thigh limits in the training URDF.
     model.jnt_range.set(baseLimits);
-    if(policies[key].flat) {
+    if(policies[key].flat || key==='backflip') {
       // XML leg order FL, FR, RL, RR. The floating base is joint zero.
       for(const leg of [0,1,2,3]) {
         const thigh=2+4*leg;
@@ -67,7 +67,7 @@ export async function simulation() {
     }
     for(let i=0;i<16;i++) {
       const range=model.jnt_actfrcrange;
-      const limit=i%4===1?60:key==='flip' && i%4!==3?33:17;
+      const limit=i%4===1?60:(key==='flip' || key==='backflip') && i%4!==3?33:17;
       range[2*i+2]=-limit;
       range[2*i+3]=limit;
     }

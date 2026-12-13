@@ -61,7 +61,7 @@ function error(e) {
 async function start() {
   const sim=await simulation();
   const monitor=telemetry(sim);
-  const {draw,readDepth}=viewer($('main > canvas'),sim);
+  const {draw,readDepth,sideView}=viewer($('main > canvas'),sim);
   const showDepth=depthPanel($('#depth canvas'));
   const perform=$('#perform'), tilt=$('#tilt');
   let active='terrain', stage='ready';
@@ -155,6 +155,7 @@ async function start() {
       try {
         await sim.select(key);
         active=key;
+        sideView(key==='backflip');
         const single=!!maneuvers[key];
         perform.hidden=!single;
         lane.closest('label').hidden=single || !!item.flat;

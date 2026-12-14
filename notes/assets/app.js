@@ -271,8 +271,9 @@ let expanded = new Set(); // 已展开的节点 id
 
 // 根据标题编号推断层级："1."→1, "1.1"→2, "1.1.1"→3；无编号按标签兜底
 function inferLevel(text, tagLevel) {
-  // 匹配行首 "1. " / "1.1 " / "1.1.1 " 形式（编号后可带一个点，再跟空格）
-  const m = text.match(/^(\d+(?:\.\d+)*)\.?\s/);
+  // 只把 "1. 标题" / "1.1 标题" / "1.1.1 标题" 当作章节编号；
+  // 避免把 "60 维 actor 观测" 这类以数字开头的标题误判成一级章节。
+  const m = text.match(/^(\d+(?:\.\d+)+)\.?\s/) || text.match(/^(\d+)\.\s/);
   if (m) return Math.min(m[1].split(".").length, 4);
   return tagLevel; // 🧮 小例子、目录 等无编号标题
 }
@@ -286,6 +287,7 @@ function ancestorsOf(id) {
 
 function refreshToc() {
   tocRows.forEach((r) => {
+    if (!r.el) return;
     // 可见 = 所有祖先都已展开（顶层默认可见）
     let visible = !r.parent || ancestorsOf(r.id).every((a) => expanded.has(a));
     r.el.classList.toggle("hidden", !visible);
@@ -311,7 +313,8 @@ function buildToc() {
   tocItems = headings;
   expanded = new Set();
 
-  // 1) 推断层级
+  // 1) 推断层级（并对重复标题 id 去重，避免 rowById 覆盖后 refreshToc 拿到空 el）
+  const seenIds = new Map();
   tocRows = headings.map((h) => {
     const tagLevel = Number(h.tagName[1]);
     // KaTeX 同时生成 MathML 和可见公式，目录只取一份文字。
@@ -319,7 +322,14 @@ function buildToc() {
     label.querySelectorAll(".katex-mathml").forEach(node => node.remove());
     const text = label.textContent;
     const level = inferLevel(text, tagLevel);
-    const id = h.id || headingId(h.textContent, level);
+    let id = h.id || headingId(h.textContent, level);
+    if (seenIds.has(id)) {
+      const n = seenIds.get(id) + 1;
+      seenIds.set(id, n);
+      id = `${id}-${n}`;
+    } else {
+      seenIds.set(id, 1);
+    }
     h.id = id;
     return { id, level, text, parent: null, el: null };
   });

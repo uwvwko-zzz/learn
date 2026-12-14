@@ -8,6 +8,7 @@
 // 想新增笔记：在这里加一行，或者把 AUTO_DISCOVER 打开并维护 docs-index.json。
 const DOCS = [
   { path: "仿真基础入门/仿真基础入门_重构版.md", title: "仿真基础入门", icon: "📘" },
+  { path: "计算机视觉/计算机视觉.md", title: "计算机视觉", icon: "👁️" },
 ];
 
 const DEFAULT_DOC = DOCS[0].path;
@@ -18,6 +19,9 @@ const el = {
   toc: document.getElementById("toc"),
   body: document.getElementById("markdown-body"),
   loading: document.getElementById("loading"),
+  loadingBar: document.getElementById("loading-bar-inner"),
+  loadingTrackBar: document.getElementById("loading-bar"),
+  loadingText: document.getElementById("loading-text"),
   progress: document.getElementById("progress-bar"),
   search: document.getElementById("search"),
   backToTop: document.getElementById("back-to-top"),
@@ -31,6 +35,21 @@ const el = {
 // ---------- 状态 ----------
 let currentDoc = null;
 let tocItems = [];
+let isRendering = false;
+let pendingAnchor = "";
+let headingTops = [];   // 标题的文档绝对位置缓存
+let tocLinks = [];      // 目录 <a> 引用缓存
+let lastActiveId = "";
+let scrollTicking = false;
+let scrollGeneration = 0;  // 防止字体就绪后的校正覆盖用户后续点击
+
+function measureHeadings() {
+  const y = window.scrollY;
+  headingTops = tocItems.map(h => h.getBoundingClientRect().top + y);
+}
+function fontsReady() {
+  return (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+}
 
 // ---------- Markdown 配置 ----------
 if (window.marked) {
@@ -76,8 +95,12 @@ function parseHash() {
   const raw = decodeURIComponent(location.hash.replace(/^#/, ""));
   if (!raw) return { path: DEFAULT_DOC, anchor: "" };
   const i = raw.indexOf("|");
-  if (i === -1) return { path: raw, anchor: "" };
-  return { path: raw.slice(0, i), anchor: raw.slice(i + 1) };
+  if (i !== -1) return { path: raw.slice(0, i), anchor: raw.slice(i + 1) };
+  // 正文里的目录链接是纯锚点（如 #31-世界模型），不含 "/" 也不以 .md 结尾。
+  // 这种要当成【当前文档的 anchor】，否则会被误判为文档路径并回退到首页 → 弹回顶部。
+  const looksLikeDoc = raw.includes("/") || raw.endsWith(".md") || DOCS.some(d => d.path === raw);
+  if (!looksLikeDoc) return { path: currentDoc || DEFAULT_DOC, anchor: raw };
+  return { path: raw, anchor: "" };
 }
 function makeHash(path, anchor) {
   return "#" + encodeURIComponent(anchor ? `${path}|${anchor}` : path);
@@ -102,36 +125,81 @@ function renderDocList() {
 }
 
 // ---------- 加载 Markdown ----------
+function setLoading(pct, text) {
+  if (el.loadingBar) el.loadingBar.style.width = pct + "%";
+  if (el.loadingTrackBar) el.loadingTrackBar.style.width = pct + "%";
+  if (el.loadingText) el.loadingText.textContent = text;
+}
+function showLoading(text = "正在加载笔记…") {
+  if (!el.loading) return;
+  document.body.classList.add("is-loading");
+  el.loading.hidden = false;
+  el.loading.classList.remove("done");
+  setLoading(6, text);
+}
+function hideLoading() {
+  if (!el.loading) return;
+  setLoading(100, "加载完成");
+  el.loading.classList.add("done");
+  setTimeout(() => {
+    el.loading.hidden = true;
+    document.body.classList.remove("is-loading");
+  }, 260);
+}
+function nextPaint() {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
+
 async function loadFromHash() {
   const { path, anchor } = parseHash();
   let docPath = path;
   if (!DOCS.some((d) => d.path === docPath)) docPath = DEFAULT_DOC;
   currentDoc = docPath;
+  pendingAnchor = anchor;
 
-  el.loading.style.display = "block";
+  showLoading("正在读取笔记…");
   el.body.innerHTML = "";
   renderDocList();
+  isRendering = true;
 
   try {
     const res = await fetch(docPath + "?t=" + Date.now());
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const md = await res.text();
-    renderMarkdown(md);
-    el.loading.style.display = "none";
-    buildToc();
+    setLoading(38, "正在解析 Markdown…");
+    await nextPaint();
 
-    if (anchor) {
-      setTimeout(() => {
-        const target = document.getElementById(anchor) || document.querySelector(`[name="${CSS.escape(anchor)}"]`);
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 60);
+    const md = await res.text();
+    setLoading(48, "正在渲染正文…");
+    await nextPaint();
+
+    renderMarkdown(md);
+    setLoading(82, "正在生成目录…");
+    await nextPaint();
+
+    buildToc();
+    setLoading(100, "加载完成");
+    await nextPaint();
+
+    hideLoading();
+    isRendering = false;
+
+    // 不阻塞等待字体：先按当前布局定位，字体就绪后再校正
+    measureHeadings();
+    const targetAnchor = pendingAnchor || anchor;
+    pendingAnchor = "";
+    if (targetAnchor) {
+      goToAnchor(targetAnchor);
     } else {
       window.scrollTo({ top: 0 });
     }
     updateProgress();
   } catch (err) {
-    el.loading.textContent = `加载失败：${err.message}。请确认通过本地服务器或 GitHub Pages 打开（不要用 file:// 直接打开）。`;
-    el.loading.style.display = "block";
+    isRendering = false;
+    if (el.loadingText) el.loadingText.textContent = `加载失败：${err.message}。请确认通过本地服务器或 GitHub Pages 打开（不要用 file:// 直接打开）。`;
+    if (el.loadingBar) el.loadingBar.style.width = "100%";
+    if (el.loadingTrackBar) el.loadingTrackBar.style.width = "100%";
+    el.loading.classList.add("error");
+    el.loading.hidden = false;
   }
 }
 
@@ -174,6 +242,25 @@ function renderMarkdown(md) {
       ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
     });
   }
+
+  // 拦截正文里的锚点链接（如文档开头的“目录”），用与左侧目录相同的跳转逻辑，
+  // 避免触发 hashchange → loadFromHash → 误判为文档路径 → 弹回顶部。
+  el.body.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener("click", (e) => {
+      const id = decodeURIComponent(a.getAttribute("href").slice(1));
+      if (!id || !document.getElementById(id)) return;
+      e.preventDefault();
+      goToAnchorWhenReady(id);
+    });
+  });
+}
+
+function goToAnchorWhenReady(id) {
+  if (isRendering) {
+    pendingAnchor = id;
+    return;
+  }
+  goToAnchor(id);
 }
 
 // ---------- 目录树状态 ----------
@@ -272,33 +359,61 @@ function buildToc() {
     });
     row.querySelector("a").addEventListener("click", (e) => {
       e.preventDefault();
-      expandNode(row.dataset.anchor); // 展开自身祖先链
-      toggleNode(row.dataset.anchor);  // 若自身有子，也展开
-      goToAnchor(row.dataset.anchor);
+      expandNode(row.dataset.anchor); // 只展开祖先链，不折叠自身
+      goToAnchorWhenReady(row.dataset.anchor);
     });
   });
 
+  tocLinks = [...el.toc.querySelectorAll("a")].map(a => ({ el: a, id: a.dataset.anchor }));
+  lastActiveId = "";
   refreshToc();
+}
+
+function scrollToHeading(id) {
+  measureHeadings();
+  const idx = tocItems.findIndex(h => h.id === id);
+  if (idx >= 0) {
+    window.scrollTo({ top: Math.max(0, headingTops[idx] - 24), behavior: "auto" });
+    return true;
+  }
+  const target = document.getElementById(id);
+  if (target) {
+    target.scrollIntoView({ behavior: "auto", block: "start" });
+    return true;
+  }
+  return false;
 }
 
 function goToAnchor(id) {
   history.replaceState(null, "", makeHash(currentDoc, id));
-  const target = document.getElementById(id);
-  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  const myGen = ++scrollGeneration;
+  // 立即跳转，绝不等待字体/CDN
+  scrollToHeading(id);
+  // 字体加载完可能改变页面高度，届时无感校正一次；仅当用户没再点击时生效
+  fontsReady().then(() => {
+    if (myGen === scrollGeneration) scrollToHeading(id);
+  });
   closeSidebar();
 }
 
-// ---------- 目录滚动高亮 ----------
+// ---------- 目录滚动高亮（基于缓存，避免滚动中强制重排） ----------
 function highlightToc() {
-  let activeId = "";
-  for (const h of tocItems) {
-    if (h.getBoundingClientRect().top <= 120) activeId = h.id;
+  if (!headingTops.length) return;
+  const y = window.scrollY + 120;
+  let idx = -1;
+  for (let i = 0; i < headingTops.length; i++) {
+    if (headingTops[i] <= y) idx = i;
     else break;
   }
-  el.toc.querySelectorAll("a").forEach((a) => {
-    a.classList.toggle("active", a.dataset.anchor === activeId);
-  });
-  if (activeId) expandNode(activeId); // 跟随当前位置自动展开祖先链
+  const activeId = idx >= 0 ? tocItems[idx].id : "";
+  for (const link of tocLinks) {
+    link.el.classList.toggle("active", link.id === activeId);
+  }
+  // 仅在高亮标题真正变化时才展开，避免每次滚动都重排目录 DOM
+  if (activeId && activeId !== lastActiveId) {
+    lastActiveId = activeId;
+    expandNode(activeId);
+  }
 }
 
 // ---------- 搜索 ----------
@@ -329,7 +444,15 @@ function updateProgress() {
   el.backToTop.classList.toggle("show", h.scrollTop > 300);
   highlightToc();
 }
-window.addEventListener("scroll", updateProgress, { passive: true });
+// 用 rAF 节流，平滑滚动时每个动画帧最多跑一次，避免掉帧
+window.addEventListener("scroll", () => {
+  if (scrollTicking) return;
+  scrollTicking = true;
+  requestAnimationFrame(() => {
+    updateProgress();
+    scrollTicking = false;
+  });
+}, { passive: true });
 el.backToTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
 // ---------- 移动端侧栏 ----------
@@ -344,5 +467,5 @@ el.menuToggle?.addEventListener("click", () => {
 el.overlay?.addEventListener("click", closeSidebar);
 
 // ---------- 启动 ----------
-if (!location.hash) location.hash = makeHash(DEFAULT_DOC, "");
+if (!location.hash) history.replaceState(null, "", makeHash(DEFAULT_DOC, ""));
 loadFromHash();

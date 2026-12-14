@@ -13,11 +13,13 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
           onload="window.__katexReady=true"></script>
-  <link rel="stylesheet" href="assets/style.css?v=ink-1" />
+  <link rel="stylesheet" href="assets/style.css?v=load2" />
 </head>
 <body>
-  <!-- 顶部进度条 -->
+  <!-- 顶部进度条：阅读进度 -->
   <div id="progress-bar"></div>
+  <!-- 顶部加载条：文档加载进度 -->
+  <div id="loading-bar"></div>
 
   <!-- 移动端顶栏 -->
   <header class="mobile-bar">
@@ -67,7 +69,12 @@
     <!-- 主内容区 -->
     <main class="content" id="content">
       <div class="content-inner">
-        <div id="loading" class="loading">正在加载笔记…</div>
+        <div id="loading" class="loading">
+          <div class="loading-card">
+            <div id="loading-text" class="loading-text">正在加载笔记…</div>
+            <div class="loading-track"><div id="loading-bar-inner"></div></div>
+          </div>
+        </div>
         <article id="markdown-body" class="markdown-body"></article>
         <footer class="page-foot">
           <span>用 ♥ 与 Markdown 写成 · 托管于 GitHub Pages</span>
@@ -79,6 +86,6 @@
     <button id="back-to-top" class="back-to-top" title="返回顶部">↑</button>
   </div>
 
-  <script defer src="assets/app.js?v=math2"></script>
+  <script defer src="assets/app.js?v=cv1"></script>
 </body>
 </html>

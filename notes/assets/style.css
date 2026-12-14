@@ -39,7 +39,8 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+/* 平滑滚动交给 JS 控制；全局 smooth 会让首屏长距离跳转卡顿 */
+html { scroll-behavior: auto; }
 
 body {
   margin: 0;
@@ -60,6 +61,17 @@ body {
   z-index: 1000;
   transition: width 0.1s ease-out;
 }
+#loading-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #60a5fa);
+  z-index: 1001;
+  transition: width 0.18s ease-out, opacity 0.25s ease;
+  opacity: 0;
+}
+body.is-loading #loading-bar { opacity: 1; }
 
 /* ============ 布局 ============ */
 .layout { display: flex; min-height: 100vh; }
@@ -249,7 +261,41 @@ body {
   padding: 48px 56px 80px;
 }
 
-.loading { text-align: center; color: var(--text-faint); padding: 80px 0; font-size: 14px; }
+.loading {
+  position: relative;
+  padding: 80px 0 56px;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+.loading.done { opacity: 0; pointer-events: none; }
+.loading-card {
+  width: min(520px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-side);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+}
+.loading-text {
+  color: var(--text-faint);
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.loading-track {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--border);
+}
+.loading-track > div {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #60a5fa);
+  transition: width 0.18s ease-out;
+}
+.loading.error .loading-text { color: var(--danger, #ef4444); }
 
 /* ============ Markdown 正文 ============ */
 .markdown-body { font-size: 15.5px; }

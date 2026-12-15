@@ -1,3 +1,5 @@
+import {layout} from './ame-layout.js';
+export const ameLane=60;
 import {stairs} from './stairs.js';
 
 // Lane centre in metres. Obstacles and ground are shared by physics and rendering.
@@ -6,7 +8,7 @@ export const lanes = [
   ['上楼 · 20 cm',0], ['坡道 · 30°',20], ['窄桥',8],
   ['三连墙 · 30 cm',-40], ['低矮通道',12], ['错落石板',-8],
   ['高台 · 60 cm',-16], ['高台 · 80 cm',-24], ['高台 · 100 cm',-32],
-  ['沟壑 · 60 cm',28], ['沟壑 · 80 cm',36], ['RC27 梅花桩',rcLane]
+  ['沟壑 · 60 cm',28], ['沟壑 · 80 cm',36], ['RC27 梅花桩',rcLane], ['AME 梅花桩 · L7',ameLane]
 ];
 export const boxes=[];
 function box(x,y,length,width,height,color,z=height/2,angle=0,isGround=false) {
@@ -63,4 +65,24 @@ for(const x of [0,2.7]) box(x,rcLane,.8,.8,.1,teal);
 for(const x of [.6,1.2,1.8]) {
   box(x,rcLane+.2,.2,.2,.1,ochre);
   box(x+.3,rcLane-.2,.2,.2,.1,ochre);
+}
+
+// L7 random stones, indexed by 50 cm cell in the training generator's order.
+for(const [x,y,l,w,h] of layout) box(x,y+ameLane,l,w,h,w>1?teal:ochre);
+function surface(x,y) {
+  if(Math.abs(y)>3.75 || x<-.5 || x>7.5) return 0;
+  if(x<=.5 || x>=6.5) return .15;
+  const cell=1+15*Math.floor((x-.5)*2)+Math.min(14,Math.floor((y+3.75)*2));
+  const [cx,cy,l,w,h]=layout[cell];
+  return Math.abs(x-cx)<=l/2 && Math.abs(y-cy)<=w/2 ? h : 0;
+}
+export function scanElevation(q,out) {
+  const [px,py,pz,w,x,y,z]=q;
+  const yaw=Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z));
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  let i=0;
+  for(let v=-10;v<=10;v++) for(let u=-16;u<=16;u++) {
+    const h=surface(px+.05*(u*c-v*s),py-ameLane+.05*(u*s+v*c));
+    out[i++]=Math.max(-1.2,Math.min(0,h-pz));
+  }
 }

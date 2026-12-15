@@ -64,7 +64,28 @@ async function start() {
   const sim=await simulation();
   const monitor=telemetry(sim);
   const {draw,readDepth,sideView}=viewer($('main > canvas'),sim);
-  const showDepth=depthPanel($('#depth canvas'));
+  const panel=$('#depth'), canvas=$('#depth canvas');
+  const showDepth=depthPanel(canvas);
+  const automatic=()=>active==='rc' || active==='ame';
+  function configurePanel(ame) {
+    canvas.width=ame?33:64;
+    canvas.height=ame?21:48;
+    canvas.style.aspectRatio=ame?'33/21':'';
+    canvas.setAttribute('aria-label',ame?'AME 局部高程图，向右为前进方向':'视觉模型最新输入深度图');
+    panel.firstElementChild.innerHTML=ame?'局部高程 <small>33 × 21</small>':'前视深度 <small>64 × 48</small>';
+    panel.lastElementChild.innerHTML=ame?'高 <span></span> 低':'近 5 cm <span></span> 远 3 m';
+  }
+  const ctx=canvas.getContext('2d'), heights=ctx.createImageData(33,21);
+  function showElevation() {
+    const floor=-sim.data.qpos[2];
+    for(let i=0;i<693;i++) {
+      const j=4*((20-Math.floor(i/33))*33+i%33);
+      const value=255*(sim.elevation[i]-floor)/.2;
+      heights.data[j]=heights.data[j+1]=heights.data[j+2]=value;
+      heights.data[j+3]=255;
+    }
+    ctx.putImageData(heights,0,0);
+  }
   const perform=$('#perform'), tilt=$('#tilt');
   let active='terrain', stage='ready';
   const balance=$('#balance'), jumpButton=$('#jump');
@@ -102,9 +123,9 @@ async function start() {
       perform.textContent=(stage==='ready'?'开始':'重新')+skill.name+' · H';
       status.textContent=stage==='ready'?'平地 · 准备就绪':stage==='done'?'动作结束':paused?'已暂停':'● '+skill.name+'中';
     }
-    $('#auto').setAttribute('aria-checked',String(active==='rc' && !paused));
-    if(active==='rc') {
-      status.textContent=paused?'自动行走已关闭':'● RC27 · 自动行走中';
+    $('#auto').setAttribute('aria-checked',String(automatic() && !paused));
+    if(automatic()) {
+      status.textContent=paused?'自动行走已关闭':'● '+policies[active].name+' · 自动行走中';
       return;
     }
     $('#pause').textContent=paused?'继续':'暂停';
@@ -112,11 +133,16 @@ async function start() {
     const training=active==='terrain' && ['0','-40'].includes(lane.value);
     status.textContent=paused?'已暂停':training?'● 通用地形 · 课程 10 / 10':'● 运行中 · MuJoCo / ONNX';
   }
-  $('#auto').onclick=$('#pause').onclick=()=>{paused=!paused; release(); state()};
+  $('#auto').onclick=$('#pause').onclick=()=>{
+    if(active==='ame' && sim.data.qpos[0]>=6.95) restart(false);
+    paused=!paused;
+    release();
+    state();
+  };
   function restart(run) {
     stage=run?'running':'ready';
     reset=true;
-    paused=active==='rc' || (!!maneuvers[active] && !run);
+    paused=automatic() || (!!maneuvers[active] && !run);
     posture(false);
     release();
     state();
@@ -160,13 +186,14 @@ async function start() {
         sideView(key==='backflip');
         const single=!!maneuvers[key];
         perform.hidden=!single;
-        lane.closest('label').hidden=single || !!item.flat;
+        lane.closest('label').hidden=single || !!item.flat || key==='ame';
         balance.hidden=key!=='biped';
         $('#jumpControls').hidden=key!=='jump';
         randomFall.hidden=tilt.closest('label').hidden=key!=='recovery';
         if(!single && !item.flat) lane.selectedIndex=item.lane;
-        $('#depth').hidden=!item.camera;
-        const auto=key==='rc';
+        panel.hidden=!item.camera && key!=='ame';
+        configurePanel(key==='ame');
+        const auto=automatic();
         $('#auto').hidden=!auto;
         $('#keys').hidden=auto || single;
         slider.closest('label').hidden=auto || single || key==='jump';
@@ -182,6 +209,7 @@ async function start() {
           biped:'按 B 切换支撑 · W/S 前后 · Q/E 转向',
           terrain:'按住 W 前进 · 拖动旋转视角 · 滚轮缩放',
           blind:'按住 W 盲爬高台 · 建议速度 0.5 m/s',
+          ame:'L7 起伏梅花桩 · 开启自动行走 · 高程图右侧为前方 · R 重置',
           rc:'开启自动行走踩桩 · 关闭暂停 · R 重置',
           vision:'按住 W 接近高台或沟壑 · 亮处近，暗处远',
           bridge:'按住 W 上桥 · 用 Q / E 微调方向',
@@ -215,9 +243,14 @@ async function start() {
     }
     if(paused || document.hidden) debt=0;
     while(debt>=.02 && !paused) {
-      const input=active==='rc' ? [policies.rc.speed,0,0] : command();
+      const input=automatic() ? [policies[active].speed,0,0] : command();
       await sim.step(input,low,readDepth);
       monitor.sample();
+      if(active==='ame' && sim.data.qpos[0]>=6.95 && !reset) {
+        paused=true;
+        state();
+        status.textContent='到达终点 · R 重置';
+      }
       debt-=.02;
       if(maneuvers[active] && sim.data.time>=maneuvers[active].duration-1e-8 && !reset) {
         stage='done';
@@ -227,7 +260,8 @@ async function start() {
     }
     motionState();
     monitor.update(now,paused);
-    if(sim.latestDepth) showDepth(sim.latestDepth);
+    if(active==='ame') showElevation();
+    else if(sim.latestDepth) showDepth(sim.latestDepth);
     draw();
     schedule();
   }

@@ -10,13 +10,14 @@ async function asset(name) {
   return response;
 }
 
-import {boxes,stairDepth,gaps,rcLane} from './course.js';
+import {boxes,stairDepth,gaps,rcLane,ameLane,scanElevation} from './course.js';
 
 export const policies = {
   terrain: {name:'通用地形',file:'3800-policy',lane:0,speed:1},
   blind: {name:'盲爬高台',file:'blind-6000',lane:6,speed:.5},
   vision: {name:'视觉高台与沟壑',file:'vision-1400',lane:9,speed:.5,camera:'platform'},
   rc: {name:'RC27 梅花桩',file:'stones_2000',lane:11,speed:.25,camera:'stones'},
+  ame: {name:'AME 梅花桩',file:'ame-5000',lane:12,speed:.7},
   bridge: {name:'窄轮距',file:'2200_policy',lane:2,speed:.5},
   wall: {name:'高墙越障',file:'1700',lane:3,speed:.4},
   posture: {name:'站立与低趴',file:'posture_2100_policy',lane:4,speed:.4},
@@ -59,7 +60,7 @@ export async function simulation() {
     skill=maneuvers[key] ? maneuver(key,model,data,home) : null;
     // These policies use the extended thigh limits in the training URDF.
     model.jnt_range.set(baseLimits);
-    if(policies[key].flat || key==='backflip') {
+    if(policies[key].flat || key==='ame' || key==='backflip') {
       // XML leg order FL, FR, RL, RR. The floating base is joint zero.
       for(const leg of [0,1,2,3]) {
         const thigh=2+4*leg;
@@ -90,6 +91,7 @@ export async function simulation() {
   const frames=new Float32Array(13*frameSize);
   const stack=new Float32Array(4*frameSize);
   const depth=new ort.Tensor('float32',stack,[1,4,48,64]);
+  const elevation=new Float32Array(693), map=new ort.Tensor('float32',elevation,[1,1,21,33]);
   let first,frameIndex;
   function updateDepth(readDepth) {
     const image=readDepth(policies[kind].camera);
@@ -108,9 +110,10 @@ export async function simulation() {
     const width=gaps.find(([y])=>y===lane)?.[1];
     const approach=width ? 1+width/2 : [-16,-24,-32].includes(lane) ? 1 : 0;
     const start=kind==='vision' ? approach : 0;
-    data.qpos.set([start,lane,lane===0 ? .5-stairDepth : lane===rcLane ? .6 : .5,1,0,0,0,...home]);
+    data.qpos.set([start,lane,lane===0 ? .5-stairDepth : lane===ameLane ? .65 : lane===rcLane ? .6 : .5,1,0,0,0,...home]);
     motion=kind==='jump'?jump(model,data,home):kind==='biped'?biped(model,data,home):null;
     if(kind==='biped') data.qpos[2]=.47665;
+    if(kind==='ame') scanElevation(data.qpos,elevation);
     skill?.reset(tilt,direction);
     last.fill(0);
     first = true;
@@ -151,6 +154,7 @@ export async function simulation() {
       updateDepth(readDepth);
       feeds.depth=depth;
     }
+    if(kind==='ame') { scanElevation(q,elevation); feeds.height_map=map; }
     const output = await policy.run(feeds);
     last.set(output[policy.outputNames[0]].data);
     if (!last.every(Number.isFinite)) throw Error('Invalid policy output');
@@ -191,5 +195,5 @@ export async function simulation() {
   await select('terrain');
   reset();
   loadDone();
-  return {model,data,step,reset,select,get motion(){return motion},get latestDepth(){return frameIndex<0?null:stack.subarray(0,frameSize)}};
+  return {model,data,elevation,step,reset,select,get motion(){return motion},get latestDepth(){return frameIndex<0?null:stack.subarray(0,frameSize)}};
 }

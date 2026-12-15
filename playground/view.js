@@ -1,6 +1,6 @@
 import {depthCamera} from './depth.js';
 import * as T from './vendor/three.module.min.js';
-import {boxes,lanes,gaps,stairDepth} from './course.js';
+import {boxes,lanes,ameLane,gaps,stairDepth} from './course.js';
 
 export function viewer(canvas,{model:m,data:d}) {
   const renderer = new T.WebGLRenderer({canvas,antialias:true});
@@ -44,7 +44,17 @@ export function viewer(canvas,{model:m,data:d}) {
     for(const x of [1.96,2+width+.04])
       mesh(new T.PlaneGeometry(.08,8),0xffad45).position.set(x,y,.001);
   }
+  // Draw the entire AME course in one batch, including its two decks.
+  const stones=boxes.filter(s=>Math.abs(s.y-ameLane)<4 && !s.isGround);
+  const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.68}),stones.length);
+  stones.forEach((s,i)=>{
+    batch.setMatrixAt(i,new T.Matrix4().makeScale(s.length,s.width,s.height).setPosition(s.x,s.y,s.z));
+    batch.setColorAt(i,new T.Color(s.color));
+  });
+  batch.castShadow=batch.receiveShadow=true;
+  scene.add(batch);
   for(const s of boxes) {
+    if(Math.abs(s.y-ameLane)<4 && !s.isGround) continue;
     const block=mesh(new T.BoxGeometry(s.length,s.width,s.height),s.color,true);
     if(s.isGround) {
       const uv=block.geometry.attributes.uv;
@@ -60,7 +70,7 @@ export function viewer(canvas,{model:m,data:d}) {
         mesh(new T.BoxGeometry(s.length-.02,.04,.002),0xffad45).position.set(s.x,side*(s.width/2-.04)+s.y,s.height);
     }
   }
-  for(const [,center] of lanes.filter(([,y])=>y!==0 && y!==-8 && !gaps.some(g=>g[0]===y))) for(const y of [-1.45,1.45]) for(let i=-3;i<16;i++) {
+  for(const [,center] of lanes.filter(([,y])=>y!==ameLane && y!==0 && y!==-8 && !gaps.some(g=>g[0]===y))) for(const y of [-1.45,1.45]) for(let i=-3;i<16;i++) {
     mesh(new T.PlaneGeometry(.47,.034),0xb6d8d8).position.set(i,y+center,.001);
   }
   const parts=[];

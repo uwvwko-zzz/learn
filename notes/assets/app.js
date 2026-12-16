@@ -10,6 +10,7 @@ const DOCS = [
   { path: "仿真基础入门/仿真基础入门_重构版.md", title: "仿真基础入门（理论）", icon: "📘" },
   { path: "训练框架分析/训练框架分析.md", title: "训练框架分析", icon: "🛠️" },
   { path: "计算机视觉/计算机视觉.md", title: "计算机视觉", icon: "👁️" },
+  { path: "ROS2/ROS2.md", title: "ROS2", icon: "🧩" },
 ];
 
 const DEFAULT_DOC = DOCS[0].path;

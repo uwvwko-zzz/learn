@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dog27 · Playground</title>
 <link rel="icon" href="../assets/avatar.jpg">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
-<header><a href="../">← uwvwko</a><span>PLAYGROUND</span><b>Dog27</b></header>
+<header><a href="../">← uwvwko</a><span>PLAYGROUND</span><nav aria-label="切换仿真项目">
+<button id="uw" aria-pressed="true" disabled>UW-RL-MJLab</button>
+<button id="proof" aria-pressed="false" disabled>PROOF</button>
+</nav><b>Dog27</b></header>
 <main>
 <canvas aria-label="Dog27 实时物理仿真"></canvas>
 <div id="loading" role="status" aria-live="polite">
@@ -22,6 +25,7 @@
 <section id="info"><div class="selectors">
 <label>策略模型<select id="policy" disabled></select></label>
 <label>地形路线<select id="lane" disabled></select></label>
+<label hidden>难度<select id="level"></select></label>
 <label hidden>初始姿态<select id="tilt"><option value="90">向右侧倒</option><option value="-90">向左侧倒</option><option value="180">四脚朝天</option></select></label>
 </div><button id="pose" hidden>切换低趴 · C</button><button id="balance" hidden>切换双足 · B</button><div id="status" role="status">正在加载模型与仿真引擎…</div></section>
 <details id="monitor">
@@ -60,7 +64,11 @@
 <button data-key="q" aria-label="左转">Q ↶</button><button data-key="w" aria-label="前进">W ↑</button><button data-key="e" aria-label="右转">E ↷</button>
 <button data-key="a" aria-label="左移">A ←</button><button data-key="s" aria-label="后退">S ↓</button><button data-key="d" aria-label="右移">D →</button>
 </div>
-<label>前进指令 <output>1.0 m/s</output><input type="range" min=".3" max="2" value="1" step=".1"></label>
+<div id="speeds">
+<label>前后<input id="forward" type="range" min="0" max="2" value="1" step=".05"><output for="forward"></output></label>
+<label>左右<input id="lateral" type="range" min="0" max="1" value=".5" step=".05"><output for="lateral"></output></label>
+<label>转向<input id="yawSpeed" type="range" min="0" max="2" value="1.1" step=".05"><output for="yawSpeed"></output></label>
+</div>
 <div id="jumpControls" hidden>
 <label>目标机身高度 <output>100 cm</output><input id="height" type="range" min="62" max="100" value="100"></label>
 <label>前跳距离 <output>0 cm</output><input id="distance" type="range" min="0" max="120" step="5" value="0"></label>
@@ -68,5 +76,5 @@
 </div>
 <div class="actions"><button id="pause">暂停</button><button id="reset">重置 · R</button></div>
 </footer>
-<script type="module" src="main.js?v=12"></script>
+<script type="module" src="main.js?v=16"></script>
 </body></html>

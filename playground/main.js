@@ -2,21 +2,34 @@ import {watchFetch} from './progress.js';
 import {telemetry} from './telemetry.js';
 import {maneuvers,practiceY} from './maneuvers.js';
 import {depthPanel} from './depth.js';
-import {lanes} from './course.js';
+import {lanes,proofLanes,proofY,mixedLane,mixedSections,mixedFinish} from './course.js';
 import {simulation,policies} from './physics.js';
 import {viewer} from './view.js';
 
 watchFetch();
 const $=s=>document.querySelector(s);
-const status=$('#status'), slider=$('input');
+const status=$('#status'), slider=$('#forward'), lateral=$('#lateral'), yaw=$('#yawSpeed');
 const buttons=[...document.querySelectorAll('[data-key]')];
 const held=new Map();
 let paused=false,reset=false,low=false;
 const policy=$('#policy'), lane=$('#lane'), pose=$('#pose');
-for(const [key,item] of Object.entries(policies)) policy.add(new Option(item.name,key));
-lanes.forEach(([name,y])=>lane.add(new Option(name,y)));
+const level=$('#level'), projects=[$('#uw'),$('#proof')];
+for(let i=0;i<10;i++) level.add(new Option('L'+i,i));
+function projectOptions(proof) {
+  projects.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===Number(proof))));
+  policy.replaceChildren();
+  lane.replaceChildren();
+  for(const [key,item] of Object.entries(policies)) {
+    if(!!item.proof===proof) policy.add(new Option(item.name,key));
+  }
+  if(proof) proofLanes.forEach((name,i)=>lane.add(new Option(name,i)));
+  else lanes.forEach(([name,y])=>lane.add(new Option(name,y)));
+  level.closest('label').hidden=!proof;
+}
+projectOptions(false);
 function posture(value) {
   low=value;
+  lateral.disabled=low;
   pose.textContent=low?'切换站立 · C':'切换低趴 · C';
 }
 pose.onclick=()=>posture(!low);
@@ -50,11 +63,25 @@ window.onkeydown=e=>{
   if(buttons.some(b=>!b.disabled && b.dataset.key===key)) press(e.code,key);
 };
 window.onkeyup=e=>press(e.code);
-slider.oninput=()=>$('output').value=Number(slider.value).toFixed(slider.step==='0.05'?2:1)+' m/s';
+for(const input of [slider,lateral,yaw]) {
+  const output=input.nextElementSibling;
+  input.oninput=()=>output.value=Number(input.value).toFixed(2)+(input===yaw?' rad/s':' m/s');
+  input.oninput();
+}
+function speedDefaults(key,item) {
+  const limited=key==='vision' || key==='biped';
+  slider.max=item.proof?1.5:key==='vision'?.75:key==='biped'?.5:2;
+  lateral.max=item.proof?.6:limited?.3:1;
+  yaw.max=item.proof?1:limited?.8:2;
+  slider.value=item.speed ?? 1;
+  lateral.value=item.proof?.2:limited?.3:.5;
+  yaw.value=item.proof?.6:limited?.8:1.1;
+  for(const input of [slider,lateral,yaw]) input.oninput();
+}
 function command() {
   const keys=new Set(held.values());
   return [(keys.has('w')-keys.has('s'))*slider.value,
-          (keys.has('a')-keys.has('d'))*.5,(keys.has('q')-keys.has('e'))*1.1];
+          (keys.has('a')-keys.has('d'))*lateral.value,(keys.has('q')-keys.has('e'))*yaw.value];
 }
 function error(e) {
   console.error(e);
@@ -109,6 +136,7 @@ async function start() {
       const label=motion.stage==='待命' ? motion.result || '平地 · 准备跳跃' : motion.stage;
       status.textContent=paused?'已暂停':label;
     } else if(active==='biped') {
+      lateral.disabled=!!motion.mode;
       balance.textContent=motion.mode?'切回四轮 · B':'切换双足 · B';
       const switching=Math.abs(motion.mode-motion.progress)>.05;
       for(const b of buttons) b.disabled=switching || (motion.mode && ['a','d'].includes(b.dataset.key));
@@ -159,7 +187,17 @@ async function start() {
     tilt.value='random';
     restart(true);
   };
-  policy.disabled=lane.disabled=false;
+  function loading(value) {
+    policy.disabled=lane.disabled=level.disabled=value;
+    for(const button of projects) button.disabled=value;
+  }
+  projects.forEach((button,index)=>button.onclick=()=>{
+    if(button.getAttribute('aria-pressed')==='true') return;
+    projectOptions(index===1);
+    policy.onchange();
+  });
+  loading(false);
+  level.onchange=()=>restart(false);
   lane.onchange=()=>{
     if(active==='terrain') {
       slider.value=lane.value==='-40'?.4:1;
@@ -168,7 +206,7 @@ async function start() {
     $('#reset').click();
   };
   policy.onchange=()=>{
-    policy.disabled=lane.disabled=true;
+    loading(true);
     release();
     status.textContent='正在切换模型…';
   };
@@ -182,6 +220,7 @@ async function start() {
       const key=policy.value, item=policies[key];
       try {
         await sim.select(key);
+        const keepSpeeds=item.proof && policies[active].proof;
         active=key;
         sideView(key==='backflip');
         const single=!!maneuvers[key];
@@ -190,19 +229,16 @@ async function start() {
         balance.hidden=key!=='biped';
         $('#jumpControls').hidden=key!=='jump';
         randomFall.hidden=tilt.closest('label').hidden=key!=='recovery';
-        if(!single && !item.flat) lane.selectedIndex=item.lane;
+        if(!single && !item.flat && !item.proof) lane.selectedIndex=item.lane;
         panel.hidden=!item.camera && key!=='ame';
         configurePanel(key==='ame');
         const auto=automatic();
         $('#auto').hidden=!auto;
         $('#keys').hidden=auto || single;
-        slider.closest('label').hidden=auto || single || key==='jump';
+        $('#speeds').hidden=auto || single || key==='jump';
         $('#pause').hidden=auto;
         for(const button of buttons) button.disabled=auto || single;
-        slider.max=key==='vision'?'0.75':key==='biped'?'0.5':'2';
-        slider.step=item.camera?'0.05':'0.1';
-        slider.value=item.speed ?? 1;
-        slider.oninput();
+        if(!keepSpeeds) speedDefaults(key,item);
         pose.hidden=key!=='posture';
         $('#hint').textContent=single?'按 H 执行一次 · R 重置 · 拖动旋转视角':{
           jump:'按 J 跳跃 · 距离为 0 时原地跳',
@@ -219,16 +255,23 @@ async function start() {
         $('#reset').click();
       } catch(e) {
         console.error(e);
+        if(!!item.proof!==!!policies[active].proof) {
+          projectOptions(!!policies[active].proof);
+          lane.value=sim.data.qpos[1];
+        }
         policy.value=active;
         status.textContent='模型加载失败，请重新选择';
       } finally {
-        policy.disabled=lane.disabled=false;
+        loading(false);
         previous=performance.now();
       }
     }
     if(reset) {
       const random=tilt.value==='random';
-      sim.reset((maneuvers[active] || policies[active].flat)?practiceY:Number(lane.value),
+      if(policies[active].proof && lane.value==='6') level.value='9';
+      level.disabled=Number(lane.value)>=5 && !!policies[active].proof;
+      const route=policies[active].proof?proofY(Number(lane.value),Number(level.value)):Number(lane.value);
+      sim.reset((maneuvers[active] || policies[active].flat)?practiceY:route,
                 random?90:Number(tilt.value),random?direction:0);
       if(active==='rc') showDepth(readDepth('stones'));
       if(active==='terrain') {
@@ -236,6 +279,9 @@ async function start() {
           '-8':'石板随机高度 −20 至 +20 cm · 刷新重新生成',
           28:'沟宽 60 cm · 沟深 50 cm',36:'沟宽 80 cm · 沟深 50 cm'};
         $('#hint').textContent=hints[lane.value] || '按住 W 前进 · 拖动旋转视角 · 滚轮缩放';
+      }
+      if(policies[active].proof) {
+        $('#hint').textContent=active==='proofBlind'?'盲走模式 · 深度输入固定为 1 · R 重置':'W/S 前后 · A/D 横移 · Q/E 转向 · R 重置';
       }
       monitor.reset();
       reset=false;
@@ -259,6 +305,17 @@ async function start() {
       }
     }
     motionState();
+    if(policies[active].proof && !paused && !policy.disabled) {
+      const mode=active==='proofBlind'?'盲走':sim.gate?'视觉开启':'视觉关闭';
+      const text='Student 2000 · '+mode;
+      if(status.textContent!==text) status.textContent=text;
+    }
+    if(policies[active].proof && proofY(Number(lane.value),Number(level.value))===mixedLane) {
+      const [x,y,z]=sim.data.qpos;
+      const section=mixedSections.find(([end])=>x<end);
+      const hint=Math.abs(y-mixedLane)>2.1 || z<-.1?'已偏离赛道 · R 重置':section?section[1]+' ｜ 距终点 '+(mixedFinish-x).toFixed(1)+' m':'已到终点 · R 重置';
+      if($('#hint').textContent!==hint) $('#hint').textContent=hint;
+    }
     monitor.update(now,paused);
     if(active==='ame') showElevation();
     else if(sim.latestDepth) showDepth(sim.latestDepth);

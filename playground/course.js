@@ -1,3 +1,4 @@
+import {tiles} from './proof-tiles.js';
 import {layout} from './ame-layout.js';
 export const ameLane=60;
 import {stairs} from './stairs.js';
@@ -86,3 +87,74 @@ export function scanElevation(q,out) {
     out[i++]=Math.max(-1.2,Math.min(0,h-pz));
   }
 }
+
+// PROOF tiles occupy separate lanes outside the original Dog27 course.
+export const proofLanes=['连续跨栏','攀爬高台','连续沟壑','上楼梯','下楼梯','平地','综合赛道'];
+export const mixedLane=670;
+export const proofY=(route,level)=>route===6?mixedLane:route===5?640:140+10*(level*5+route);
+export const proofBase=new Map();
+for(const [level,row] of tiles.entries()) {
+  for(const [route,[spawn,blocks]] of row.entries()) {
+    const center=proofY(route,level);
+    // Keep the lowest stair above the shared catch plane.
+    const offset=Math.max(0,-spawn);
+    proofBase.set(center,spawn+offset);
+    for(const [x,y,z,l,w,h] of blocks) {
+      const top=z+h/2;
+      box(x,center+y,l,w,h,top<-.3?slate:route<2 && top>.01?ochre:teal,z+offset);
+    }
+    const landing=route===3 || route===4?offset:0;
+    for(const side of [-1,1]) {
+      box(side*12,center,16,10,.3,slate,landing-.15,0,true);
+      box(0,center+side*4.5,8,1,.3,slate,landing-.15,0,true);
+    }
+  }
+}
+ground(-30,30,635,655);
+
+// Upper endpoints of PROOF's curriculum ranges, without random jitter.
+const gapWidth=.8, gapDepth=.8, platformHeight=.7, wallHeight=.45;
+const stepHeight=.2, steps=10, tread=.3, landing=1.6;
+const stairStart=22, crest=stairStart+steps*tread+landing/2;
+const stairEnd=2*crest-stairStart, wallStart=stairEnd+2;
+export const mixedFinish=wallStart+3;
+const cm=value=>Math.round(value*100)+' cm';
+export const mixedSections=[
+  [2.4,'跨栏 · 22 cm'],[8.6,'上坡与下坡 · 30°'],[14.2,'踩踏石 · ±15 cm'],
+  [16+gapWidth,'沟壑 · '+cm(gapWidth)],[19.3,'高台 · '+cm(platformHeight)],
+  [crest,'上楼梯 · '+cm(stepHeight)],[stairEnd,'下楼梯 · '+cm(stepHeight)],
+  [wallStart+.2,'高墙 · '+cm(wallHeight)],[mixedFinish,'终点直道']
+];
+function mixedCourse(y) {
+  const width=4.2;
+  const road=(a,b)=>ground(a,b,y-width/2,y+width/2);
+  road(-5,10);
+  box(2.2,y,.4,width,.22,ochre);
+
+  const run=1.5, height=run*Math.tan(slope);
+  for(const sign of [-1,1]) {
+    const angle=sign*slope;
+    box(6.3+sign*1.55-.05*Math.sin(angle),y,run/Math.cos(angle),width,.1,
+        slate,height/2-.05*Math.cos(angle),angle);
+  }
+  box(6.3,y,1.6,width,height,teal);
+
+  // No ground under the stones, so the negative offsets are physical depressions.
+  const heights=[.03,.11,.15,.04,-.08,-.15,-.05];
+  for(let i=0;i<7;i++) for(let j=-3;j<=3;j++) {
+    const h=heights[(i+Math.abs(j))%7];
+    box(10.3+.6*i,y+.6*j,.6,.6,.5+h,h<0?slate:teal,(h-.5)/2);
+  }
+  road(14.2,16);
+  box(16+gapWidth/2,y,gapWidth,width,.1,0x233544,-gapDepth-.05);
+  road(16+gapWidth,mixedFinish+6);
+  box(18.9,y,.8,width,platformHeight,ochre);
+  for(let i=0;i<steps;i++) {
+    const h=stepHeight*(i+1), offset=(i+.5)*tread;
+    for(const x of [stairStart+offset,stairEnd-offset]) box(x,y,tread,width,h,slate);
+  }
+  box(crest,y,landing,width,steps*stepHeight,teal);
+  box(wallStart+.1,y,.2,width,wallHeight,ochre);
+  for(let i=0;i<14;i++) box(mixedFinish,y-1.95+.3*i,.22,.3,.002,i%2?0xffffff:0x233544);
+}
+mixedCourse(mixedLane);

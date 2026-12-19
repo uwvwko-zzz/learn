@@ -10,7 +10,7 @@ async function asset(name) {
   return response;
 }
 
-import {boxes,stairDepth,gaps,rcLane,ameLane,scanElevation} from './course.js';
+import {boxes,stairDepth,gaps,proofBase,rcLane,ameLane,scanElevation} from './course.js';
 
 export const policies = {
   terrain: {name:'通用地形',file:'3800-policy',lane:0,speed:1},
@@ -23,6 +23,8 @@ export const policies = {
   posture: {name:'站立与低趴',file:'posture_2100_policy',lane:4,speed:.4},
   jump:{name:'跳跃',file:'jump-7100',inputs:275,speed:.5,flat:true},
   biped:{name:'双足支撑',file:'biped-2800',inputs:275,speed:.3,flat:true},
+  proof:{name:'Student · 视觉',file:'proof-2000',lane:0,speed:.65,camera:'stones',proof:true},
+  proofBlind:{name:'Student · 盲走',file:'proof-2000',lane:0,speed:.65,proof:true},
   ...maneuvers
 };
 
@@ -50,17 +52,18 @@ export async function simulation() {
   const sessions=new Map();
   let policy,kind,obs,input,blend,skill,motion;
   async function select(key) {
-    if(!sessions.has(key)) {
+    const file=policies[key].file;
+    if(!sessions.has(file)) {
       const session=await ort.InferenceSession.create('./robot/'+policies[key].file+'.onnx',{executionProviders:['wasm']});
-      sessions.set(key,session);
+      sessions.set(file,session);
     }
-    policy=sessions.get(key);
+    policy=sessions.get(file);
     kind=key;
     obs=new Float32Array(policies[key].inputs ?? (kind==='posture'?285:265));
     skill=maneuvers[key] ? maneuver(key,model,data,home) : null;
     // These policies use the extended thigh limits in the training URDF.
     model.jnt_range.set(baseLimits);
-    if(policies[key].flat || key==='ame' || key==='backflip') {
+    if(policies[key].proof || policies[key].flat || key==='ame' || key==='backflip') {
       // XML leg order FL, FR, RL, RR. The floating base is joint zero.
       for(const leg of [0,1,2,3]) {
         const thigh=2+4*leg;
@@ -92,6 +95,11 @@ export async function simulation() {
   const stack=new Float32Array(4*frameSize);
   const depth=new ort.Tensor('float32',stack,[1,4,48,64]);
   const elevation=new Float32Array(693), map=new ort.Tensor('float32',elevation,[1,1,21,33]);
+  // PROOF consumes one depth image plus the latest sample from each history term.
+  const current=new ort.Tensor('float32',new Float32Array(53),[1,53]);
+  const memory=new ort.Tensor('float32',new Float32Array(32),[1,32]);
+  const previous=new ort.Tensor('float32',new Float32Array(1),[1,1]);
+  const singleDepth=new ort.Tensor('float32',stack.subarray(0,frameSize),[1,1,48,64]);
   let first,frameIndex;
   function updateDepth(readDepth) {
     const image=readDepth(policies[kind].camera);
@@ -105,12 +113,15 @@ export async function simulation() {
   function reset(lane=0,tilt=90,direction=0) {
     blend=0;
     frameIndex=-1;
+    memory.data.fill(0);
+    previous.data.fill(0);
     mj.mj_resetData(model,data);
     // Match the native vision demo: 1 m from the platform face or gap centre.
     const width=gaps.find(([y])=>y===lane)?.[1];
     const approach=width ? 1+width/2 : [-16,-24,-32].includes(lane) ? 1 : 0;
     const start=kind==='vision' ? approach : 0;
     data.qpos.set([start,lane,lane===0 ? .5-stairDepth : lane===ameLane ? .65 : lane===rcLane ? .6 : .5,1,0,0,0,...home]);
+    if(policies[kind].proof) data.qpos[2]=.5+(proofBase.get(lane) ?? 0);
     motion=kind==='jump'?jump(model,data,home):kind==='biped'?biped(model,data,home):null;
     if(kind==='biped') data.qpos[2]=.47665;
     if(kind==='ame') scanElevation(data.qpos,elevation);
@@ -120,6 +131,7 @@ export async function simulation() {
     mj.mj_forward(model,data);
   }
   async function step(command,low=false,readDepth) {
+    const proof=policies[kind].proof;
     if(kind==='rc') command=[clip(command[0],0,.35),0,0];
     if(kind==='vision') command=[clip(command[0],-.45,.75),clip(command[1],-.3,.3),clip(command[2],-.8,.8)];
     if(motion) command=motion.command(command);
@@ -144,18 +156,28 @@ export async function simulation() {
     if(posture) terms.push([Number(low),blend]);
     for(const term of terms) {
       const n = term.length;
+      if(proof) current.data.set(term,offset/5);
       if (!first) obs.copyWithin(offset,offset+n,offset+5*n);
       for (let i=first?0:4;i<5;i++) obs.set(term,offset+i*n);
       offset += 5*n;
     }
     first = false;
     const feeds={[policy.inputNames[0]]:input};
-    if(policies[kind].camera) {
+    if(proof) {
+      if(kind==='proofBlind') singleDepth.data.fill(1);
+      else singleDepth.data.set(readDepth('stones'));
+      frameIndex=0;
+      Object.assign(feeds,{current,depth:singleDepth,memory,previous});
+    } else if(policies[kind].camera) {
       updateDepth(readDepth);
       feeds.depth=depth;
     }
     if(kind==='ame') { scanElevation(q,elevation); feeds.height_map=map; }
     const output = await policy.run(feeds);
+    if(proof) {
+      memory.data.set(output.next_memory.data);
+      previous.data.set(output.opened.data);
+    }
     last.set(output[policy.outputNames[0]].data);
     if (!last.every(Number.isFinite)) throw Error('Invalid policy output');
     if(kind==='biped') for(let i=0;i<16;i++) last[i]=clip(last[i],-1,1);
@@ -195,5 +217,5 @@ export async function simulation() {
   await select('terrain');
   reset();
   loadDone();
-  return {model,data,elevation,step,reset,select,get motion(){return motion},get latestDepth(){return frameIndex<0?null:stack.subarray(0,frameSize)}};
+  return {get gate(){return previous.data[0]},model,data,elevation,step,reset,select,get motion(){return motion},get latestDepth(){return frameIndex<0?null:stack.subarray(0,frameSize)}};
 }

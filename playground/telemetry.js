@@ -1,5 +1,5 @@
 import {wheelMask} from './locomotion.js';
-import {stairDepth,rcLane,ameLane} from './course.js';
+import {proofBase,stairDepth,rcLane,ameLane} from './course.js';
 
 export function telemetry({model,data}) {
   const panel=document.getElementById('monitor');
@@ -19,7 +19,7 @@ export function telemetry({model,data}) {
     history.length=0;
     lastUpdate=epoch=frames=ticks=0;
     const lane=data.qpos[1];
-    base=lane===0?-stairDepth:lane===ameLane?.15:lane===rcLane?.1:0;
+    base=lane===0?-stairDepth:lane===ameLane?.15:lane===rcLane?.1:(proofBase.get(lane) ?? 0);
     for(const id of ['policyRate','physicsRate','fps']) nodes[id].textContent='—';
   }
   function sample(){

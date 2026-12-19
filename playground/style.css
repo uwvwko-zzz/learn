@@ -142,3 +142,24 @@ select{display:block;border:1px solid #506774;border-radius:6px;color:#fff;backg
  .metrics .row{gap:4px}
  #wheels span{font-size:11px}
 }
+
+header nav{display:flex;padding:3px;background:#0a151e;border:1px solid #304553;border-radius:10px}
+header nav button{min-height:30px;padding:0 13px;border:0;background:transparent;font-size:12px;color:#a8c4d1}
+header nav button[aria-pressed=true]{background:#9fdfd1;color:#10262c}
+header nav button:hover{color:white;background:#324e5d}
+header nav button:disabled{cursor:wait}
+@media(max-width:690px){
+  header span{display:none}
+  header nav{margin-left:auto}
+  header nav button{padding:0 8px;font-size:11px}
+  header b{display:none}
+}
+
+#speeds:not([hidden]){display:grid;flex:1;max-width:520px;gap:4px}
+#speeds label{display:grid;grid-template-columns:2.4em minmax(0,1fr) 10ch;align-items:center;gap:10px;width:100%;font-size:13px}
+#speeds input{margin:0;height:24px;min-width:0;cursor:pointer}
+#speeds output{text-align:right;white-space:nowrap}
+#speeds label:has(:disabled){opacity:.45}
+@media(max-width:690px){
+  #speeds:not([hidden]){order:-1;flex-basis:100%;max-width:none;gap:1px}
+}

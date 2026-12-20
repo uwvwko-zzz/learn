@@ -1,4 +1,5 @@
-import {watchFetch} from './progress.js';
+import {routes,moving,sand,water} from './environments.js';
+import {watchFetch,loadDone} from './progress.js';
 import {telemetry} from './telemetry.js';
 import {maneuvers,practiceY} from './maneuvers.js';
 import {depthPanel} from './depth.js';
@@ -13,6 +14,7 @@ const buttons=[...document.querySelectorAll('[data-key]')];
 const held=new Map();
 let paused=false,reset=false,low=false;
 const policy=$('#policy'), lane=$('#lane'), pose=$('#pose');
+const condition=$('#condition');
 const level=$('#level'), projects=[$('#uw'),$('#proof')];
 for(let i=0;i<10;i++) level.add(new Option('L'+i,i));
 function projectOptions(proof) {
@@ -85,12 +87,14 @@ function command() {
 }
 function error(e) {
   console.error(e);
+  $('#loading').hidden=true;
   status.textContent='仿真未能运行，请刷新重试 · '+e.message;
 }
 async function start() {
   const sim=await simulation();
   const monitor=telemetry(sim);
-  const {draw,readDepth,sideView}=viewer($('main > canvas'),sim);
+  const {draw,readDepth,sideView,stopDrag,overlay}=viewer($('main > canvas'),sim,
+    ()=>!paused && !reset && !policy.disabled);
   const panel=$('#depth'), canvas=$('#depth canvas');
   const showDepth=depthPanel(canvas);
   const automatic=()=>active==='rc' || active==='ame';
@@ -115,6 +119,16 @@ async function start() {
   }
   const perform=$('#perform'), tilt=$('#tilt');
   let active='terrain', stage='ready';
+  function terrainHint() {
+    const hints={'-40':'三道墙高 30 cm · 建议速度 0.4 m/s',
+      '-8':'石板随机高度 −20 至 +20 cm · 刷新重新生成',
+      28:'沟宽 60 cm · 沟深 50 cm',36:'沟宽 80 cm · 沟深 50 cm'};
+    const pulling=$('#forceMode').getAttribute('aria-pressed')==='true' && !paused;
+    $('#hint').textContent=hints[lane.value] || (pulling
+      ? 'W 前进 · 拖机器人施力 · 拖空白处旋转 · 滚轮缩放'
+      : 'W 前进 · 拖动旋转视角 · 滚轮缩放');
+  }
+  $('#forceMode').addEventListener('click',()=>{ if(active==='terrain') terrainHint() });
   const balance=$('#balance'), jumpButton=$('#jump');
   for(const input of document.querySelectorAll('#jumpControls input')) {
     input.oninput=()=>input.parentNode.querySelector('output').value=input.value+' cm';
@@ -145,6 +159,7 @@ async function start() {
     }
   }
   function state() {
+    if(paused || reset) stopDrag();
     const skill=maneuvers[active];
     $('#pause').disabled=!!skill && stage!=='running';
     if(skill) {
@@ -158,6 +173,7 @@ async function start() {
     }
     $('#pause').textContent=paused?'继续':'暂停';
     if(skill) return;
+    if(active==='terrain') terrainHint();
     const training=active==='terrain' && ['0','-40'].includes(lane.value);
     status.textContent=paused?'已暂停':training?'● 通用地形 · 课程 10 / 10':'● 运行中 · MuJoCo / ONNX';
   }
@@ -188,7 +204,7 @@ async function start() {
     restart(true);
   };
   function loading(value) {
-    policy.disabled=lane.disabled=level.disabled=value;
+    policy.disabled=lane.disabled=level.disabled=condition.disabled=value;
     for(const button of projects) button.disabled=value;
   }
   projects.forEach((button,index)=>button.onclick=()=>{
@@ -197,7 +213,7 @@ async function start() {
     policy.onchange();
   });
   loading(false);
-  level.onchange=()=>restart(false);
+  level.onchange=condition.onchange=()=>restart(false);
   lane.onchange=()=>{
     if(active==='terrain') {
       slider.value=lane.value==='-40'?.4:1;
@@ -206,12 +222,13 @@ async function start() {
     $('#reset').click();
   };
   policy.onchange=()=>{
+    stopDrag();
     loading(true);
     release();
     status.textContent='正在切换模型…';
   };
   state();
-  let previous=performance.now(), debt=0;
+  let previous=performance.now(), debt=0, firstFrame=true;
   async function frame(now) {
     debt=Math.min(.1,debt+(now-previous)/1000);
     previous=now;
@@ -243,7 +260,6 @@ async function start() {
         $('#hint').textContent=single?'按 H 执行一次 · R 重置 · 拖动旋转视角':{
           jump:'按 J 跳跃 · 距离为 0 时原地跳',
           biped:'按 B 切换支撑 · W/S 前后 · Q/E 转向',
-          terrain:'按住 W 前进 · 拖动旋转视角 · 滚轮缩放',
           blind:'按住 W 盲爬高台 · 建议速度 0.5 m/s',
           ame:'L7 起伏梅花桩 · 开启自动行走 · 高程图右侧为前方 · R 重置',
           rc:'开启自动行走踩桩 · 关闭暂停 · R 重置',
@@ -271,18 +287,22 @@ async function start() {
       if(policies[active].proof && lane.value==='6') level.value='9';
       level.disabled=Number(lane.value)>=5 && !!policies[active].proof;
       const route=policies[active].proof?proofY(Number(lane.value),Number(level.value)):Number(lane.value);
-      sim.reset((maneuvers[active] || policies[active].flat)?practiceY:route,
-                random?90:Number(tilt.value),random?direction:0);
-      if(active==='rc') showDepth(readDepth('stones'));
-      if(active==='terrain') {
-        const hints={'-40':'三道墙高 30 cm · 建议速度 0.4 m/s',
-          '-8':'石板随机高度 −20 至 +20 cm · 刷新重新生成',
-          28:'沟宽 60 cm · 沟深 50 cm',36:'沟宽 80 cm · 沟深 50 cm'};
-        $('#hint').textContent=hints[lane.value] || '按住 W 前进 · 拖动旋转视角 · 滚轮缩放';
+      const special=routes.find(r=>r.y===route && !maneuvers[active] && !policies[active].flat);
+      condition.closest('label').hidden=!special;
+      level.closest('label').hidden=!policies[active].proof || !!special;
+      if(special && condition.dataset.route!==String(route)) {
+        condition.dataset.route=route;
+        $('#conditionName').textContent=special.label;
+        condition.replaceChildren(...special.options.map((name,i)=>new Option(name,i)));
+        condition.selectedIndex=1;
       }
+      sim.reset((maneuvers[active] || policies[active].flat)?practiceY:route,
+                random?90:Number(tilt.value),random?direction:0,special?condition.selectedIndex:1);
+      if(active==='rc') showDepth(readDepth('stones'));
       if(policies[active].proof) {
         $('#hint').textContent=active==='proofBlind'?'盲走模式 · 深度输入固定为 1 · R 重置':'W/S 前后 · A/D 横移 · Q/E 转向 · R 重置';
       }
+      overlay.reset();
       monitor.reset();
       reset=false;
       debt=0;
@@ -291,6 +311,7 @@ async function start() {
     while(debt>=.02 && !paused) {
       const input=automatic() ? [policies[active].speed,0,0] : command();
       await sim.step(input,low,readDepth);
+      overlay.sample();
       monitor.sample();
       if(active==='ame' && sim.data.qpos[0]>=6.95 && !reset) {
         paused=true;
@@ -310,7 +331,17 @@ async function start() {
       const text='Student 2000 · '+mode;
       if(status.textContent!==text) status.textContent=text;
     }
-    if(policies[active].proof && proofY(Number(lane.value),Number(level.value))===mixedLane) {
+    const route=sim.env.lane;
+    if(route===moving || route===sand || route===water) {
+      const x=sim.data.qpos[0];
+      const message=route===sand?'沙地 · 抓地力降低，滚动阻力增大':route===water?
+        (Math.abs(x-4)<10?'浅水 · 水深 '+Math.round(sim.env.depth*100)+' cm · 前方斜坡上岸':'浅水 · 沿斜坡进出水面'):
+        Math.abs(sim.data.qpos[1]-moving)>2.12?'已偏离障碍区 · R 重置':
+        x<3?'横移路障 · 等路障移开再通过':x<6?'升降闸门 · 等闸门升起再进入':
+        x<9.6?'摆锤 · 留意摆动方向':'已通过动态障碍区 · R 重置';
+      if($('#hint').textContent!==message) $('#hint').textContent=message;
+    }
+    if(route===mixedLane) {
       const [x,y,z]=sim.data.qpos;
       const section=mixedSections.find(([end])=>x<end);
       const hint=Math.abs(y-mixedLane)>2.1 || z<-.1?'已偏离赛道 · R 重置':section?section[1]+' ｜ 距终点 '+(mixedFinish-x).toFixed(1)+' m':'已到终点 · R 重置';
@@ -320,6 +351,10 @@ async function start() {
     if(active==='ame') showElevation();
     else if(sim.latestDepth) showDepth(sim.latestDepth);
     draw();
+    if(firstFrame) {
+      firstFrame=false;
+      loadDone();
+    }
     schedule();
   }
   function schedule(){requestAnimationFrame(t=>frame(t).catch(error))}

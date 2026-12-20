@@ -1,3 +1,4 @@
+import {addRoutes,routes} from './environments.js';
 import {tiles} from './proof-tiles.js';
 import {layout} from './ame-layout.js';
 export const ameLane=60;
@@ -9,7 +10,8 @@ export const lanes = [
   ['上楼 · 20 cm',0], ['坡道 · 30°',20], ['窄桥',8],
   ['三连墙 · 30 cm',-40], ['低矮通道',12], ['错落石板',-8],
   ['高台 · 60 cm',-16], ['高台 · 80 cm',-24], ['高台 · 100 cm',-32],
-  ['沟壑 · 60 cm',28], ['沟壑 · 80 cm',36], ['RC27 梅花桩',rcLane], ['AME 梅花桩 · L7',ameLane]
+  ['沟壑 · 60 cm',28], ['沟壑 · 80 cm',36], ['RC27 梅花桩',rcLane], ['AME 梅花桩 · L7',ameLane],
+  ...routes.map(({name,y})=>[name,y])
 ];
 export const boxes=[];
 function box(x,y,length,width,height,color,z=height/2,angle=0,isGround=false) {
@@ -89,9 +91,9 @@ export function scanElevation(q,out) {
 }
 
 // PROOF tiles occupy separate lanes outside the original Dog27 course.
-export const proofLanes=['连续跨栏','攀爬高台','连续沟壑','上楼梯','下楼梯','平地','综合赛道'];
+export const proofLanes=['连续跨栏','攀爬高台','连续沟壑','上楼梯','下楼梯','平地','综合赛道',...routes.map(r=>r.name)];
 export const mixedLane=670;
-export const proofY=(route,level)=>route===6?mixedLane:route===5?640:140+10*(level*5+route);
+export const proofY=(route,level)=>route>=7?routes[route-7].y:route===6?mixedLane:route===5?640:140+10*(level*5+route);
 export const proofBase=new Map();
 for(const [level,row] of tiles.entries()) {
   for(const [route,[spawn,blocks]] of row.entries()) {
@@ -158,3 +160,5 @@ function mixedCourse(y) {
   for(let i=0;i<14;i++) box(mixedFinish,y-1.95+.3*i,.22,.3,.002,i%2?0xffffff:0x233544);
 }
 mixedCourse(mixedLane);
+
+addRoutes(boxes);

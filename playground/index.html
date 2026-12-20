@@ -5,15 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dog27 · Playground</title>
 <link rel="icon" href="../assets/avatar.jpg">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
-<header><a href="../">← uwvwko</a><span>PLAYGROUND</span><nav aria-label="切换仿真项目">
+<header><a href="../" aria-label="返回主页">← <span class="siteName">uwvwko</span></a><span>PLAYGROUND</span><nav aria-label="切换仿真项目">
 <button id="uw" aria-pressed="true" disabled>UW-RL-MJLab</button>
 <button id="proof" aria-pressed="false" disabled>PROOF</button>
-</nav><b>Dog27</b></header>
+</nav>
+<div id="tools" role="group" aria-label="仿真工具">
+  <button id="forceMode" aria-pressed="true" title="拖动机器人施加外力，拖动空白处旋转视角" disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6 16 2-7 7-2zM15 4h5v5m0-5-5 5"/></svg>外力
+  </button>
+  <button id="paths" aria-pressed="false" aria-controls="layers" title="显示最近 4 秒的运动轨迹与力和速度箭头" disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M5 15.5V11a7 7 0 0 1 7-7m4.5 2H15a4 4 0 0 0-4 4v4a4 4 0 0 1-4 4"/></svg>轨迹
+  </button>
+  <button id="heatMode" aria-pressed="false" aria-controls="heatKey heatTable" title="关节力矩热力图 · 按各关节的力矩上限着色" disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6M4 9l2 1m6-7v2m8 5-2 1"/><circle cx="12" cy="14" r="2"/></svg>力矩
+  </button>
+</div><b>Dog27</b></header>
 <main>
 <canvas aria-label="Dog27 实时物理仿真"></canvas>
+<canvas id="motionLayer" aria-hidden="true" hidden></canvas>
+<div id="forceValue" hidden></div>
 <div id="loading" role="status" aria-live="polite">
   <div class="card">
     <div class="title">正在加载仿真</div>
@@ -25,6 +38,7 @@
 <section id="info"><div class="selectors">
 <label>策略模型<select id="policy" disabled></select></label>
 <label>地形路线<select id="lane" disabled></select></label>
+<label hidden><span id="conditionName"></span><select id="condition"></select></label>
 <label hidden>难度<select id="level"></select></label>
 <label hidden>初始姿态<select id="tilt"><option value="90">向右侧倒</option><option value="-90">向左侧倒</option><option value="180">四脚朝天</option></select></label>
 </div><button id="pose" hidden>切换低趴 · C</button><button id="balance" hidden>切换双足 · B</button><div id="status" role="status">正在加载模型与仿真引擎…</div></section>
@@ -41,6 +55,10 @@
     <h2>轮地接触</h2>
     <div id="wheels"><span>左前</span><span>右前</span><span>左后</span><span>右后</span></div>
     <h2 class="row">关节力矩<b id="torque">—</b></h2>
+    <table id="heatTable" aria-label="关节力矩绝对值，单位牛米" hidden>
+      <thead><tr><th>N·m</th><th>侧摆</th><th>髋</th><th>膝</th><th>轮</th></tr></thead>
+      <tbody></tbody>
+    </table>
     <canvas id="trace" width="450" height="104" aria-label="近四秒各关节最大绝对力矩曲线"></canvas>
     <div class="legend">近 4 秒 · 最大绝对值</div>
     <h2>运行频率</h2>
@@ -54,7 +72,19 @@
 <canvas width="64" height="48" aria-label="视觉模型最新输入深度图"></canvas>
 <div>近 5 cm <span></span> 远 3 m</div>
 </section>
-<div id="hint">按住 W 前进 · 拖动旋转视角 · 滚轮缩放</div>
+<div id="guide">
+  <div id="heatKey" hidden title="当前力矩绝对值占该关节策略上限的比例">
+    <span>力矩负载</span>0%<i></i>100%<strong id="peakLoad"></strong>
+  </div>
+  <div id="layers" role="group" aria-label="轨迹与矢量图层" hidden>
+    <button role="switch" aria-checked="true" data-layer="wheels" title="四个轮心最近 4 秒的轨迹"><span aria-hidden="true"></span>轮心</button>
+    <button role="switch" aria-checked="true" data-layer="center" title="整机质心和最近 4 秒的轨迹"><span aria-hidden="true"></span>质心</button>
+    <button role="switch" aria-checked="true" data-layer="speed" title="质心线速度方向和大小"><span aria-hidden="true"></span>速度</button>
+    <button role="switch" aria-checked="true" data-layer="contact" title="地面对各车轮的接触合力"><span aria-hidden="true"></span>接触力</button>
+    <button id="allLayers">全关</button>
+  </div>
+  <div id="hint">W 前进 · 拖机器人施力 · 拖空白处旋转 · 滚轮缩放</div>
+</div>
 </main>
 <footer>
 <button id="perform" hidden></button>
@@ -76,5 +106,23 @@
 </div>
 <div class="actions"><button id="pause">暂停</button><button id="reset">重置 · R</button></div>
 </footer>
-<script type="module" src="main.js?v=16"></script>
+<script>
+{
+  // Bump this release for app changes. Keep vendor libraries and robot assets cached.
+  const release='22';
+  const modules=['environments','landscape','view','physics','dynamics','motion-overlay','torque-map','telemetry','progress',
+    'depth','maneuvers','locomotion','course','stairs','ame-layout','proof-tiles'];
+  const imports={};
+  for(const name of modules) imports['./'+name+'.js']='./'+name+'.js?v='+release;
+  const map=document.createElement('script');
+  map.type='importmap';
+  map.textContent=JSON.stringify({imports});
+  document.head.append(map);
+  import('./main.js?v='+release).catch(error=>{
+    console.error(error);
+    document.getElementById('loading').hidden=true;
+    document.getElementById('status').textContent='仿真脚本加载失败，请刷新重试 · '+error.message;
+  });
+}
+</script>
 </body></html>

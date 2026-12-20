@@ -1,8 +1,13 @@
+import {motionOverlay,pixelsToNewtons,maxForce} from './motion-overlay.js';
+import {moving} from './environments.js';
+import {landscape} from './landscape.js';
+import {torqueMap} from './torque-map.js';
 import {depthCamera} from './depth.js';
 import * as T from './vendor/three.module.min.js';
 import {boxes,lanes,ameLane,gaps,stairDepth} from './course.js';
 
-export function viewer(canvas,{model:m,data:d}) {
+export function viewer(canvas,sim,canPull=()=>true) {
+  const {model:m,data:d,pull}=sim;
   const renderer = new T.WebGLRenderer({canvas,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
   renderer.shadowMap.enabled=true;
@@ -39,6 +44,7 @@ export function viewer(canvas,{model:m,data:d}) {
   grid.colorSpace=T.SRGBColorSpace;
   grid.wrapS=grid.wrapT=T.RepeatWrapping;
   grid.anisotropy=8;
+  const terrain=landscape(scene,sim,mesh,grid);
   const floor=mesh(new T.PlaneGeometry(80,80),0x233544);
   for(const [y,width] of gaps) {
     for(const x of [1.96,2+width+.04])
@@ -56,6 +62,7 @@ export function viewer(canvas,{model:m,data:d}) {
   for(const s of boxes) {
     if(Math.abs(s.y-ameLane)<4 && !s.isGround) continue;
     const block=mesh(new T.BoxGeometry(s.length,s.width,s.height),s.color,true);
+    if(s.material) terrain.surface(block,s);
     if(s.isGround) {
       const uv=block.geometry.attributes.uv;
       for(let n=0;n<uv.count;n++) uv.setXY(n,
@@ -70,7 +77,7 @@ export function viewer(canvas,{model:m,data:d}) {
         mesh(new T.BoxGeometry(s.length-.02,.04,.002),0xffad45).position.set(s.x,side*(s.width/2-.04)+s.y,s.height);
     }
   }
-  for(const [,center] of lanes.filter(([,y])=>y!==ameLane && y!==0 && y!==-8 && !gaps.some(g=>g[0]===y))) for(const y of [-1.45,1.45]) for(let i=-3;i<16;i++) {
+  for(const [,center] of lanes.filter(([,y])=>y<ameLane && y!==0 && y!==-8 && !gaps.some(g=>g[0]===y))) for(const y of [-1.45,1.45]) for(let i=-3;i<16;i++) {
     mesh(new T.PlaneGeometry(.47,.034),0xb6d8d8).position.set(i,y+center,.001);
   }
   const parts=[];
@@ -86,18 +93,61 @@ export function viewer(canvas,{model:m,data:d}) {
     obj.material.flatShading=true;
     parts.push({obj,i});
   }
+  const movingParts=[...parts,...terrain.machinesInView];
   let azimuth=-2.68,pitch=.59,radius=2.45,drag;
   const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
-  canvas.onpointerdown=e=>{
-    canvas.setPointerCapture(e.pointerId);
-    drag=[e.clientX,e.clientY];
+  const overlay=motionOverlay(camera,sim);
+  const paintTorques=torqueMap(sim,parts);
+  const forceMode=document.getElementById('forceMode');
+  const ray=new T.Raycaster(), pointer=new T.Vector2();
+  const bodies=new Map(parts.map(({obj,i})=>[obj,m.geom_bodyid[i]]));
+  function stopDrag() {
+    pull.release();
+    drag=null;
+    canvas.style.cursor='';
+  }
+  forceMode.disabled=false;
+  forceMode.onclick=()=>{
+    stopDrag();
+    forceMode.setAttribute('aria-pressed',String(forceMode.getAttribute('aria-pressed')!=='true'));
   };
-  canvas.onlostpointercapture=()=>drag=null;
+  function pick(e) {
+    const rect=canvas.getBoundingClientRect();
+    pointer.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
+    ray.setFromCamera(pointer,camera);
+    // Include the terrain so an occluded link cannot be picked through a wall.
+    return ray.intersectObjects(scene.children,false)[0];
+  }
+  canvas.oncontextmenu=e=>e.preventDefault();
+  canvas.onpointerdown=e=>{
+    if(drag) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    if(e.button!==0 || !canPull() || forceMode.getAttribute('aria-pressed')!=='true') return;
+    const hit=pick(e);
+    if(hit && bodies.has(hit.object)) {
+      pull.attach(bodies.get(hit.object),hit.point);
+      canvas.style.cursor='crosshair';
+    }
+  };
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(drag?.id===e.pointerId) stopDrag();
+  };
+  window.addEventListener('blur',stopDrag);
+  document.addEventListener('visibilitychange',stopDrag);
   canvas.onpointermove=e=>{
-    if(!drag) return;
-    azimuth-=(e.clientX-drag[0])*.008;
-    pitch=clamp(pitch+(e.clientY-drag[1])*.006,.1,1.48);
-    drag=[e.clientX,e.clientY];
+    if(drag?.id!==e.pointerId) return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(pull.active) {
+      // Drag distance controls force, independent of zoom or the follow camera.
+      pull.force.set(dx,-dy,0).multiplyScalar(pixelsToNewtons(canvas.clientHeight))
+        .clampLength(0,maxForce).applyQuaternion(camera.quaternion);
+      return;
+    }
+    azimuth-=dx*.008;
+    pitch=clamp(pitch+dy*.006,.1,1.48);
+    drag.x=e.clientX;
+    drag.y=e.clientY;
   };
   canvas.onwheel=e=>{e.preventDefault();radius=clamp(radius*Math.exp(.001*e.deltaY),1.2,9)};
   // Offset only the spectator camera. Keep the policy depth camera unchanged.
@@ -113,6 +163,7 @@ export function viewer(canvas,{model:m,data:d}) {
   new ResizeObserver(()=>{
     frameCamera();
     renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+    overlay.resize(canvas.clientWidth,canvas.clientHeight,renderer.getPixelRatio());
   }).observe(canvas);
   const mat=new T.Matrix4(), target=new T.Vector3();
   let capture;
@@ -122,7 +173,7 @@ export function viewer(canvas,{model:m,data:d}) {
   }
   function draw(){
     const pos=d.geom_xpos, rot=d.geom_xmat;
-    for(const {obj,i} of parts) {
+    for(const {obj,i} of movingParts) {
       obj.position.fromArray(pos,3*i);
       const k=i*9;
       mat.set(rot[k],rot[k+1],rot[k+2],0, rot[k+3],rot[k+4],rot[k+5],0,
@@ -130,13 +181,17 @@ export function viewer(canvas,{model:m,data:d}) {
       obj.quaternion.setFromRotationMatrix(mat);
     }
     const [x,y,z]=d.qpos;
-    target.set(x,y,z-.09);
+    const obstacleCourse=sim.env.lane===moving;
+    target.set(x+(obstacleCourse?.45:0),y,z-.09);
     floor.position.set(Math.round(x),Math.round(y),-stairDepth);
     sun.position.set(x+3,y-4,7); sun.target.position.copy(target);
-    const r=radius*Math.max(1,.88/camera.aspect);
+    const r=radius*Math.max(1,.88/camera.aspect)*(obstacleCourse?1.35:1);
     camera.position.set(r*Math.cos(azimuth)*Math.cos(pitch),r*Math.sin(azimuth)*Math.cos(pitch),r*Math.sin(pitch)).add(target);
     camera.lookAt(target);
+    terrain.animate();
+    paintTorques();
     renderer.render(scene,camera);
+    overlay.draw();
   };
   let savedView;
   function sideView(enable) {
@@ -148,5 +203,5 @@ export function viewer(canvas,{model:m,data:d}) {
       savedView=null;
     }
   }
-  return {draw,readDepth,sideView};
+  return {draw,readDepth,sideView,stopDrag,overlay};
 }

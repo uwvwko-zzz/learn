@@ -1,5 +1,7 @@
+import {environment,machinesXML} from './environments.js';
+import {perturbation,motionData} from './dynamics.js';
 import {biped,jump} from './locomotion.js';
-import {beginLoad,loadDone} from './progress.js';
+import {beginLoad} from './progress.js';
 import {maneuvers,maneuver} from './maneuvers.js';
 import loadMuJoCo from './vendor/mujoco.js';
 import * as ort from './vendor/ort.wasm.min.mjs';
@@ -35,8 +37,10 @@ async function scene() {
     mj.FS.writeFile('/' + file, new Uint8Array(bytes));
   }));
   const ground = `<geom type="plane" pos="0 0 ${-stairDepth}" size="30 30 .1" friction=".8 .02 .001"/>`;
-  const obstacles = boxes.map(s => `<geom type="box" ${s.isGround?'friction=".8 .02 .001"':''} pos="${s.x} ${s.y} ${s.z}" euler="0 ${s.angle} 0" size="${s.length/2} ${s.width/2} ${s.height/2}"/>`);
-  mj.FS.writeFile('/dog.xml', xml.replace('<worldbody>', '<worldbody>' + ground + obstacles.join('')));
+  const surface=s=>s.material==='sand'?'priority="2" friction=".55 .025 .004" solref=".045 1" solimp=".65 .9 .035"':
+    s.isGround || s.material==='grid'?'friction=".8 .02 .001"':'';
+  const obstacles = boxes.map(s => `<geom type="box" ${surface(s)} pos="${s.x} ${s.y} ${s.z}" euler="0 ${s.angle} 0" size="${s.length/2} ${s.width/2} ${s.height/2}"/>`);
+  mj.FS.writeFile('/dog.xml', xml.replace('<worldbody>', '<worldbody>' + ground + obstacles.join('')).replace('</worldbody>',machinesXML+'</worldbody>'));
   return [mj, mj.MjModel.from_xml_path('/dog.xml')];
 }
 
@@ -71,8 +75,11 @@ export async function simulation() {
         else model.jnt_range[2*thigh]=-1.70;
       }
     }
+    // Use the same peak limits for motor control and the torque display.
+    const [leg,thigh,wheel]=policies[key].limits ?? [17,60,17];
+    const range=model.jnt_actfrcrange;
     for(let i=0;i<16;i++) {
-      const range=model.jnt_actfrcrange;
+      torqueLimits[6+i]=i%4===3?wheel:i%4===1?thigh:leg;
       const limit=i%4===1?60:(key==='flip' || key==='backflip') && i%4!==3?33:17;
       range[2*i+2]=-limit;
       range[2*i+3]=limit;
@@ -83,7 +90,10 @@ export async function simulation() {
   }
   const [mj,model]=await scene();
   const data = new mj.MjData(model);
+  const env=environment(mj,model,data);
+  const pull=perturbation(data), measurements=motionData(mj,model,data);
   const baseLimits=model.jnt_range.slice();
+  const torqueLimits=new Float64Array(model.nv);
   // XML and motor order FL FR RL RR. The policy observes FR FL RR RL.
   const home = [0,-.6,1.2,0, 0,.6,-1.2,0, 0,.6,-1.2,0, 0,-.6,1.2,0];
   const legs = [4,5,6, 0,1,2, 12,13,14, 8,9,10];
@@ -110,11 +120,12 @@ export async function simulation() {
       stack.set(frames.subarray(start,start+frameSize),i*frameSize);
     }
   }
-  function reset(lane=0,tilt=90,direction=0) {
+  function reset(lane=0,tilt=90,direction=0,setting=1) {
     blend=0;
     frameIndex=-1;
     memory.data.fill(0);
     previous.data.fill(0);
+    pull.release();
     mj.mj_resetData(model,data);
     // Match the native vision demo: 1 m from the platform face or gap centre.
     const width=gaps.find(([y])=>y===lane)?.[1];
@@ -125,6 +136,7 @@ export async function simulation() {
     motion=kind==='jump'?jump(model,data,home):kind==='biped'?biped(model,data,home):null;
     if(kind==='biped') data.qpos[2]=.47665;
     if(kind==='ame') scanElevation(data.qpos,elevation);
+    env.reset(lane,setting);
     skill?.reset(tilt,direction);
     last.fill(0);
     first = true;
@@ -183,7 +195,6 @@ export async function simulation() {
     if(kind==='biped') for(let i=0;i<16;i++) last[i]=clip(last[i],-1,1);
     skill?.apply(last);
     motion?.apply(last);
-    const effort=policies[kind].limits ?? [17,60,17];
     let contact=false;
     // 50 Hz policy, 200 Hz motor control.
     for (let tick=0;tick<4;tick++) {
@@ -199,13 +210,14 @@ export async function simulation() {
             const ref=home[k]+blend*(crouch[k]-home[k]);
             target=clip(ref+clip(.35*last[a],-.6,.6),lo+margin,hi-margin);
           }
-          ctrl[a]=torque(80*(target-pos[7+k])-2*speed,speed,effort[Number(j===1)],j===1?200:410);
+          ctrl[a]=torque(80*(target-pos[7+k])-2*speed,speed,torqueLimits[6+k],j===1?200:410);
         }
         const speed=vel[9+4*i];
         const target=motion?.brake?0:clip(last[12+i]*(i%2?30:-30),-42.9351,42.9351);
         const damping=kind==='recovery'?.5:2;
-        ctrl[12+i]=torque(damping*(target-speed),speed,effort[2],410);
+        ctrl[12+i]=torque(damping*(target-speed),speed,torqueLimits[9+4*i],410);
       }
+      env.apply(pull);
       mj.mj_step(model,data);
       contact ||= data.ncon>0;
     }
@@ -216,6 +228,5 @@ export async function simulation() {
   }
   await select('terrain');
   reset();
-  loadDone();
-  return {get gate(){return previous.data[0]},model,data,elevation,step,reset,select,get motion(){return motion},get latestDepth(){return frameIndex<0?null:stack.subarray(0,frameSize)}};
+  return {get gate(){return previous.data[0]},model,data,env,torqueLimits,pull,measurements,elevation,step,reset,select,get motion(){return motion},get latestDepth(){return frameIndex<0?null:stack.subarray(0,frameSize)}};
 }

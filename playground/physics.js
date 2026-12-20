@@ -25,8 +25,8 @@ export const policies = {
   posture: {name:'站立与低趴',file:'posture_2100_policy',lane:4,speed:.4},
   jump:{name:'跳跃',file:'jump-7100',inputs:275,speed:.5,flat:true},
   biped:{name:'双足支撑',file:'biped-2800',inputs:275,speed:.3,flat:true},
-  proof:{name:'Student · 视觉',file:'proof-2000',lane:0,speed:.65,camera:'stones',proof:true},
-  proofBlind:{name:'Student · 盲走',file:'proof-2000',lane:0,speed:.65,proof:true},
+  proof:{name:'Student · 视觉',file:'proof-2800',lane:0,speed:.65,camera:'stones',proof:true},
+  proofBlind:{name:'Student · 盲走',file:'proof-2800',lane:0,speed:.65,proof:true},
   ...maneuvers
 };
 

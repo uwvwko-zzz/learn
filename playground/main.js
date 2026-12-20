@@ -328,7 +328,7 @@ async function start() {
     motionState();
     if(policies[active].proof && !paused && !policy.disabled) {
       const mode=active==='proofBlind'?'盲走':sim.gate?'视觉开启':'视觉关闭';
-      const text='Student 2000 · '+mode;
+      const text='Student 2800 · '+mode;
       if(status.textContent!==text) status.textContent=text;
     }
     const route=sim.env.lane;

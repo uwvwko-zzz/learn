@@ -115,15 +115,19 @@ for(const [level,row] of tiles.entries()) {
 ground(-30,30,635,655);
 
 // Upper endpoints of PROOF's curriculum ranges, without random jitter.
-const gapWidth=.8, gapDepth=.8, platformHeight=.7, wallHeight=.45;
+// Mixed course uses 25-degree ramps and the L8 gap width from the PROOF tiles.
+const mixedSlope=25*Math.PI/180;
+const gapBlocks=tiles[8][2][1];
+const gapWidth=Math.min(...gapBlocks.filter(([x])=>Math.abs(x)>1).map(([x,,,l])=>Math.abs(x)-l/2))-1;
+const gapDepth=.8, platformHeight=.7, wallHeight=.45;
 const stepHeight=.2, steps=10, tread=.3, landing=1.6;
 const stairStart=22, crest=stairStart+steps*tread+landing/2;
 const stairEnd=2*crest-stairStart, wallStart=stairEnd+2;
 export const mixedFinish=wallStart+3;
 const cm=value=>Math.round(value*100)+' cm';
 export const mixedSections=[
-  [2.4,'跨栏 · 22 cm'],[8.6,'上坡与下坡 · 30°'],[14.2,'踩踏石 · ±15 cm'],
-  [16+gapWidth,'沟壑 · '+cm(gapWidth)],[19.3,'高台 · '+cm(platformHeight)],
+  [2.4,'跨栏 · 22 cm'],[8.6,'上坡与下坡 · 25°'],[14.2,'踩踏石 · ±15 cm'],
+  [16+gapWidth,'沟壑 · L8 · '+cm(gapWidth)],[19.3,'高台 · '+cm(platformHeight)],
   [crest,'上楼梯 · '+cm(stepHeight)],[stairEnd,'下楼梯 · '+cm(stepHeight)],
   [wallStart+.2,'高墙 · '+cm(wallHeight)],[mixedFinish,'终点直道']
 ];
@@ -133,9 +137,9 @@ function mixedCourse(y) {
   road(-5,10);
   box(2.2,y,.4,width,.22,ochre);
 
-  const run=1.5, height=run*Math.tan(slope);
+  const run=1.5, height=run*Math.tan(mixedSlope);
   for(const sign of [-1,1]) {
-    const angle=sign*slope;
+    const angle=sign*mixedSlope;
     box(6.3+sign*1.55-.05*Math.sin(angle),y,run/Math.cos(angle),width,.1,
         slate,height/2-.05*Math.cos(angle),angle);
   }

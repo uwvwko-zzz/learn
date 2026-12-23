@@ -257,7 +257,7 @@ async function start() {
         for(const button of buttons) button.disabled=auto || single;
         if(!keepSpeeds) speedDefaults(key,item);
         pose.hidden=key!=='posture';
-        $('#hint').textContent=single?'按 H 执行一次 · R 重置 · 拖动旋转视角':{
+        $('#hint').textContent=single?(key==='spin'?'按 H 回放 mjlab 训练轨迹 · R 重置 · 拖动旋转视角':'按 H 执行一次 · R 重置 · 拖动旋转视角'):{
           jump:'按 J 跳跃 · 距离为 0 时原地跳',
           biped:'按 B 切换支撑 · W/S 前后 · Q/E 转向',
           blind:'按住 W 盲爬高台 · 建议速度 0.5 m/s',

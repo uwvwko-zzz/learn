@@ -2,7 +2,7 @@ import {environment,machinesXML} from './environments.js';
 import {perturbation,motionData} from './dynamics.js';
 import {biped,jump} from './locomotion.js';
 import {beginLoad} from './progress.js';
-import {maneuvers,maneuver} from './maneuvers.js';
+import {maneuvers,maneuver,practiceY} from './maneuvers.js';
 import loadMuJoCo from './vendor/mujoco.js';
 import * as ort from './vendor/ort.wasm.min.mjs';
 
@@ -54,17 +54,24 @@ export async function simulation() {
   beginLoad();
   ort.env.wasm.numThreads = 1;
   const sessions=new Map();
-  let policy,kind,obs,input,blend,skill,motion;
+  let policy,kind,obs,input,blend,skill,motion,replay;
   async function select(key) {
     const file=policies[key].file;
-    if(!sessions.has(file)) {
+    if(policies[key].replay) {
+      // One recorded qpos + qvel frame per 50 Hz tick, shifted onto the practice floor.
+      const bytes=new Uint8Array(await (await asset(file+'.bin')).arrayBuffer());
+      const frames=new Float32Array(bytes.buffer);
+      for(let f=0;f<frames.length;f+=45) frames[f+1]+=practiceY;
+      replay={frames,count:frames.length/45};
+    } else replay=null;
+    if(!replay && !sessions.has(file)) {
       const session=await ort.InferenceSession.create('./robot/'+policies[key].file+'.onnx',{executionProviders:['wasm']});
       sessions.set(file,session);
     }
-    policy=sessions.get(file);
+    policy=replay?null:sessions.get(file);
     kind=key;
     obs=new Float32Array(policies[key].inputs ?? (kind==='posture'?285:265));
-    skill=maneuvers[key] ? maneuver(key,model,data,home) : null;
+    skill=maneuvers[key] && !replay ? maneuver(key,model,data,home) : null;
     // These policies use the extended thigh limits in the training URDF.
     model.jnt_range.set(baseLimits);
     if(policies[key].proof || policies[key].flat || key==='ame' || key==='backflip') {
@@ -140,9 +147,22 @@ export async function simulation() {
     skill?.reset(tilt,direction);
     last.fill(0);
     first = true;
+    if(replay) {
+      data.qpos.set(replay.frames.subarray(0,23));
+      data.qvel.set(replay.frames.subarray(23,45));
+    }
     mj.mj_forward(model,data);
   }
   async function step(command,low=false,readDepth) {
+    // Replays pose the recorded frame instead of running physics or inference.
+    if(replay) {
+      const f=Math.min(Math.floor(data.time/.02+1e-6),replay.count-1)*45;
+      data.qpos.set(replay.frames.subarray(f,f+23));
+      data.qvel.set(replay.frames.subarray(f+23,f+45));
+      data.time+=.02;
+      mj.mj_forward(model,data);
+      return;
+    }
     const proof=policies[kind].proof;
     if(kind==='rc') command=[clip(command[0],0,.35),0,0];
     if(kind==='vision') command=[clip(command[0],-.45,.75),clip(command[1],-.3,.3),clip(command[2],-.8,.8)];

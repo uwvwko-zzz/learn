@@ -4,7 +4,10 @@ export const maneuvers={
   roll:{name:'侧滚',file:'roll-3000',inputs:260,limits:[14,42,8],duration:5},
   flip:{name:'侧空翻',file:'flip-199',inputs:255,limits:[33,60,17],duration:4},
   backflip:{name:'后空翻',file:'backflip-450',inputs:255,limits:[33,60,17],duration:4},
-  recovery:{name:'倾倒恢复',file:'recovery-2300',inputs:230,limits:[12,40,3],duration:6}
+  recovery:{name:'倾倒恢复',file:'recovery-2300',inputs:230,limits:[12,40,3],duration:6},
+  // The spin actor reads wheel contact flags from the mjlab GPU contact sensor and
+  // does not transfer to CPU MuJoCo, so this entry plays back its recorded run.
+  spin:{name:'连续自转与前轮倒立（回放）',file:'front-spin-2400',inputs:325,limits:[17,60,17],duration:8.6,replay:true}
 };
 const clip=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const turn=2*Math.PI;
